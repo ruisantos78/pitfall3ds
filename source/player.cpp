@@ -33,9 +33,11 @@ void Player::reset() {
     targetRotY = 0.0f;
     fov = BASE_FOV;
 
-    armPosL[0] = -0.35f; armPosL[1] = -0.30f; armPosL[2] = -0.60f;
-    armPosR[0] =  0.35f; armPosR[1] = -0.30f; armPosR[2] = -0.60f;
-    armRotXL = armRotXR = PI_F * 0.25f;
+    armPosL[0] = -0.46f; armPosL[1] = -0.10f; armPosL[2] = -0.22f;
+    armPosR[0] =  0.46f; armPosR[1] = -0.10f; armPosR[2] = -0.22f;
+    armRotXL = armRotXR = 0.90f;
+    armElbowL = armElbowR = -0.68f;
+    armYaw = 0.28f;
     showGripBar = false;
     bobTimer = 0.0f;
     lastBobSin = 0.0f;
@@ -646,9 +648,11 @@ void Player::updateAttachedVine(float delta, const InputState& in, World& world)
     camRotZ = -sinf(v.angle) * 0.05f;
     camRotY = targetRotY;
 
-    armPosL[0] = -0.25f; armPosL[1] = 0.15f; armPosL[2] = -0.45f;
-    armPosR[0] =  0.25f; armPosR[1] = 0.15f; armPosR[2] = -0.45f;
-    armRotXL = armRotXR = PI_F / 2.2f;
+    armPosL[0] = -0.44f; armPosL[1] = -0.24f; armPosL[2] = -0.24f;
+    armPosR[0] =  0.44f; armPosR[1] = -0.24f; armPosR[2] = -0.24f;
+    armRotXL = armRotXR = 2.22f;
+    armElbowL = armElbowR = -1.50f;
+    armYaw = 0.32f;
     showGripBar = true;
 }
 
@@ -757,15 +761,17 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
         camRotX = lerpf(camRotX, -0.15f, minf(1.0f, delta * 10.0f));
         camRotZ = 0.0f;
         camRotY = lerpf(camRotY, targetRotY, minf(1.0f, delta * 15.0f));
-        armPosL[0] = -0.30f; armPosL[1] = -0.25f; armPosL[2] = -0.50f;
-        armPosR[0] =  0.30f; armPosR[1] = -0.25f; armPosR[2] = -0.50f;
-        armRotXL = armRotXR = PI_F * 0.25f;
+        armPosL[0] = -0.45f; armPosL[1] = -0.13f; armPosL[2] = -0.22f;
+        armPosR[0] =  0.45f; armPosR[1] = -0.13f; armPosR[2] = -0.22f;
+        armRotXL = armRotXR = 0.85f;
+        armElbowL = armElbowR = -0.66f;
+        armYaw = 0.30f;
         return;
     }
 
     float bobY = 0.0f, bobPitch = 0.0f;
     if (isMoving && isGrounded) {
-        bobTimer += delta * 12.0f;
+        bobTimer += delta * (warpActive ? 15.0f : 12.0f);
         float bs = sinf(bobTimer);
         bobY = bs * 0.05f;
         bobPitch = bs * 0.015f;
@@ -790,20 +796,31 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     camRotY = lerpf(camRotY, targetRotY, minf(1.0f, delta * 15.0f));
 
     if (!isGrounded) {
-        armPosL[0] = -0.35f; armPosL[1] = -0.15f; armPosL[2] = -0.55f;
-        armPosR[0] =  0.35f; armPosR[1] = -0.15f; armPosR[2] = -0.55f;
-        armRotXL = armRotXR = PI_F / 3.0f;
+        armPosL[0] = -0.45f; armPosL[1] = -0.05f; armPosL[2] = -0.22f;
+        armPosR[0] =  0.45f; armPosR[1] = -0.05f; armPosR[2] = -0.22f;
+        armRotXL = armRotXR = 1.15f;
+        armElbowL = armElbowR = -0.60f;
+        armYaw = 0.24f;
     } else if (isMoving) {
-        float swing = sinf(bobTimer) * 0.35f;
-        armPosL[0] = -0.35f; armPosL[1] = -0.30f + bobY; armPosL[2] = -0.60f;
-        armPosR[0] =  0.35f; armPosR[1] = -0.30f + bobY; armPosR[2] = -0.60f;
-        armRotXL = PI_F * 0.25f + swing;
-        armRotXR = PI_F * 0.25f - swing;
+        float s = sinf(bobTimer);
+        float baseY = warpActive ? -0.11f : -0.10f;
+        float baseRot = warpActive ? 0.92f : 0.90f;
+        float baseElbow = warpActive ? -0.66f : -0.68f;
+        float bobAmp = warpActive ? 0.35f : 0.50f;
+        armYaw = warpActive ? 0.30f : 0.28f;
+        armPosL[0] = -0.46f; armPosL[1] = baseY + bobY * bobAmp; armPosL[2] = -0.22f;
+        armPosR[0] =  0.46f; armPosR[1] = baseY + bobY * bobAmp; armPosR[2] = -0.22f;
+        armRotXL = baseRot + s * 0.22f;
+        armRotXR = baseRot - s * 0.22f;
+        armElbowL = baseElbow + s * 0.04f;
+        armElbowR = baseElbow - s * 0.04f;
     } else {
-        float breathe = sinf(idleTimer * 3.0f) * 0.015f;
-        armPosL[0] = -0.35f; armPosL[1] = -0.30f + breathe; armPosL[2] = -0.60f;
-        armPosR[0] =  0.35f; armPosR[1] = -0.30f + breathe; armPosR[2] = -0.60f;
-        armRotXL = armRotXR = PI_F * 0.25f;
+        float breathe = sinf(idleTimer * 3.0f) * 0.012f;
+        armPosL[0] = -0.46f; armPosL[1] = -0.10f + breathe; armPosL[2] = -0.22f;
+        armPosR[0] =  0.46f; armPosR[1] = -0.10f + breathe; armPosR[2] = -0.22f;
+        armRotXL = armRotXR = 0.90f;
+        armElbowL = armElbowR = -0.68f;
+        armYaw = 0.28f;
     }
 }
 

@@ -23,11 +23,11 @@
 Recompose this exact voxel Pitfall jungle diorama into a wide 2:1 horizontal banner composition suitable for a Nintendo 3DS HOME Menu banner. Keep the exact same voxel art style, colors, lighting, explorer swinging on a jungle vine in the center, voxel trees flanking left and right, glowing voxel campfire on the left bank, two green voxel crocodiles in the blue pond in the foreground, and golden bars, rings, and treasure bags on the right bank, arranged on a wider rectangular diorama slab so the entire scene fits naturally in 2:1 aspect ratio without stretching or cropping. The complete floating diorama must be fully inside the frame with clean margins on all four sides, isolated on a completely flat, solid pure white #FFFFFF background with NO cast floor shadow, NO vignette, NO border, and NO text.
 ```
 
-## Post-Processing (`docs/banner-diorama-raw.png` -> `meta/banner.png`)
+## Post-Processing & Composition (`docs/banner-diorama-raw.png` -> `meta/banner.png`)
 
-1. Sampled background RGB from the four 5x5 image corners (`253.4, 254.0, 254.1`).
-2. Applied exterior 4-connected BFS flood-fill from all border pixels (RGB distance `<= 28`, saturation `<= 22`, plus bright neutral floor shadow pixels in the lower 35% with luminance `>= 205` and saturation `<= 12`).
-3. Removed enclosed near-white sky gaps in the upper 52% of the image (distance `<= 20`, saturation `<= 16`, component area `>= 400` px; removed `14310` pixels between the vine/rope and canopy) while preserving white teeth, eyes, and rings inside the diorama.
-4. Computed soft anti-aliased alpha along the 1-2 px transition rim around removed background pixels and decontaminated white fringe RGB values (`(rgb - (1 - a) * bg) / a`, clamped to `0..255`).
-5. Cropped to non-transparent bounding box (`alpha > 8`: `(176, 0, 891, 496)`), scaled proportionally to `173x120` (preserving exact aspect ratio inside `248x120`) using premultiplied-alpha `LANCZOS` resampling, and centered onto a transparent `256x128` RGBA canvas at offset `(41, 4)`.
-6. Final alpha distribution: `18058` fully transparent (`alpha == 0`), `11764` fully opaque (`alpha == 255`), `2946` semi-transparent anti-aliased edge pixels.
+1. Extracted the floating diorama with transparent background: sampled corner RGB, ran 4-connected exterior BFS flood-fill (including subtle bright floor shadows in the lower 35%), removed enclosed upper-half sky gaps between vine and canopy (preserving white teeth, eyes, and rings), and applied soft anti-aliased alpha with white-fringe RGB decontamination.
+2. Cropped to non-transparent bounds (`715x496`) and composited on a `1024x512` (4x supersampled) transparent RGBA canvas:
+   - **Right side:** Diorama scaled proportionally to `623x432` and placed at `(395, 40)` so the campfire, explorer, crocodiles, and treasure remain fully visible.
+   - **Left side (`PITFALL!`):** Rendered with `DejaVuSans-Bold.ttf` (`size=106`, horizontal condense `0.84x`), vertical golden-amber gradient (`#FFF699` -> `#F8D820` -> `#D47E10`), dark espresso outline (`#241105`, `11px`), and stepped 3D drop shadow (`#1C0C03`, `(10, 12)`), placed at `(16, 158)` (`441x111`).
+   - **Overlapping bottom-right (`3DS`):** Rendered with `DejaVuSans-Bold.ttf` (`size=84`, horizontal condense `0.95x`), metallic white-silver gradient for `3D` (`#FFFFFF` -> `#E4EBF4` -> `#B4C2D4`), crimson-red gradient for `S` (`#FF5252` -> `#E51C23` -> `#A30B14`), dark outline (`#18181C`, `11px`), and stepped 3D drop shadow (`#0E0E12`, `(8, 9)`), placed at `(249, 235)` (`198x94`) overlapping the lower-right of `PITFALL!`.
+3. Downsampled `1024x512` -> `256x128` RGBA using premultiplied-alpha `LANCZOS` resampling (`17006` transparent, `12108` opaque, `3654` semi-transparent edge pixels).

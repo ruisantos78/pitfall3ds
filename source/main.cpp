@@ -83,7 +83,7 @@ int main() {
     C3D_Init(C3D_DEFAULT_CMDBUF_SIZE * 4);
     C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
 
-    g_settings.lang = LANG_PT;
+    g_settings.lang = LANG_EN;
     g_settings.soundEnabled = true;
     g_settings.minimapEnabled = true;
     g_settings.highScore = loadHighScore();
@@ -112,14 +112,11 @@ int main() {
     ModelLibrary tmpDummyMetrics;
     // Copy exact QS segment bounds matching models.cpp
     {
-        const float qsVs = 0.45f;
-        const int Z_MIN = -22, Z_MAX = 22;
-        const int totalRows = Z_MAX - Z_MIN + 1;
+        const float qsHalfLen = 10.5f;
+        const float segLen = (qsHalfLen * 2.0f) / (float)ModelLibrary::QS_SEGMENTS;
         for (int s = 0; s < ModelLibrary::QS_SEGMENTS; s++) {
-            int zHi = Z_MAX - (s * totalRows) / ModelLibrary::QS_SEGMENTS;
-            int zLo = Z_MAX - ((s + 1) * totalRows) / ModelLibrary::QS_SEGMENTS + 1;
-            tmpDummyMetrics.qsSegMinOff[s] = (zLo - 0.5f) * qsVs;
-            tmpDummyMetrics.qsSegMaxOff[s] = (zHi + 0.5f) * qsVs;
+            tmpDummyMetrics.qsSegMaxOff[s] = qsHalfLen - s * segLen;
+            tmpDummyMetrics.qsSegMinOff[s] = qsHalfLen - (s + 1) * segLen;
         }
     }
     g_world.init(tmpDummyMetrics);
@@ -180,6 +177,7 @@ int main() {
             switch (act) {
                 case MACT_START_GAME:
                     startFreshRun();
+                    g_audio.playTarzanYell();
                     state = STATE_PLAYING;
                     break;
                 case MACT_OPEN_OPTIONS:

@@ -373,8 +373,8 @@ void World::addOpeningQuicksand(int screenIndex, float z) {
     p.timer = rand01() * 2.0f;
     for (int s = 0; s < ModelLibrary::QS_SEGMENTS; s++) {
         p.segs[s].visible = true;
-        p.segs[s].leftX = -0.225f;
-        p.segs[s].rightX = -0.225f;
+        p.segs[s].leftX = 0.0f;
+        p.segs[s].rightX = 0.0f;
     }
 
     int hi = findFreeHazard(hazards, MAX_HAZARDS);
@@ -841,10 +841,10 @@ void World::update(float delta, float playerZ, bool inTunnel, bool isClimbing, b
             if (far) continue;
             float sep = seg.openAmount * 1.4f;
             float sink = seg.openAmount * 4.0f;
-            float moving = fabsf(target - seg.openAmount) > 0.02f ? 1.0f : 0.0f;
+            float moving = (seg.openAmount > 0.03f && fabsf(target - seg.openAmount) > 0.02f) ? 1.0f : 0.0f;
             float jitter = moving * sinf(pit.timer * 50.0f + i * 2.1f) * 0.06f;
-            seg.leftX  = -0.225f - sep + jitter;
-            seg.rightX = -0.225f + sep + jitter;
+            seg.leftX  = -sep + jitter;
+            seg.rightX =  sep + jitter;
             seg.sinkY  = -sink;
             seg.visible = (seg.openAmount <= 0.95f);
         }

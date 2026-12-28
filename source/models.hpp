@@ -56,11 +56,13 @@ struct ModelLibrary {
     VboMesh qsSegR[QS_SEGMENTS];
     float qsSegMinOff[QS_SEGMENTS];
     float qsSegMaxOff[QS_SEGMENTS];
-    float qsBaseOffset = -0.225f;
+    float qsBaseOffset = 0.0f;
 
-    // First-person player arms
-    VboMesh armLeft;
-    VboMesh armRight;
+    // First-person articulated player arms (upper arm + elbow-pivoted forearm/hand)
+    static constexpr float ARM_UPPER_LEN = 0.34f;
+    VboMesh armUpper;
+    VboMesh armForearmL;
+    VboMesh armForearmR;
 
     uint32_t totalVertices = 0;
 

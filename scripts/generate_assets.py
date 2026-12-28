@@ -109,19 +109,28 @@ def make_banner():
 
 def make_banner_wav():
     sr = 22050
+    # Exact SFX_TARZAN vine yell sequence from source/audio.cpp (1.40s)
     notes = [
-        (175.0, 0.12), (210.0, 0.12), (175.0, 0.12), (210.0, 0.12),
-        (300.0, 0.08), (420.0, 0.08), (525.0, 0.08), (700.0, 0.28),
+        (100.0, 0.35),
+        (175.0, 0.10), (210.0, 0.10),
+        (175.0, 0.10), (210.0, 0.10),
+        (175.0, 0.10), (210.0, 0.10),
+        (210.0, 0.05), (175.0, 0.05),
+        (175.0, 0.35),
     ]
     samples = []
     phase = 0.0
     for freq, dur in notes:
         n = int(sr * dur)
-        for i in range(n):
-            env = min(1.0, i / 120.0) * min(1.0, (n - i) / 220.0)
+        for k in range(n):
+            env = 1.0
+            if k < 40:
+                env = k / 40.0
+            elif n - k < 160:
+                env = (n - k) / 160.0
             phase += freq / sr
             val = 1.0 if (phase - math.floor(phase)) < 0.5 else -1.0
-            samples.append(int(val * env * 9000))
+            samples.append(int(val * env * 9100))
     out = PROJECT / "meta/banner.wav"
     with wave.open(str(out), "wb") as wf:
         wf.setnchannels(1)

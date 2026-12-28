@@ -352,7 +352,7 @@ void Renderer3D::renderDynamicEntities(const World& world, const Player& player,
             drawMesh(m_models.unitBox, makeBoxMV(view, 0.0f, -1.05f, h.centerZ, PATH_WIDTH + 1.0f, 0.2f, 1.6f),
                      0.02f, 0.02f, 0.02f, 1.0f, true);
             for (int x = -4; x <= 4; x++) {
-                drawMesh(m_models.unitCone, makeBoxMV(view, (float)x, -0.25f, h.centerZ, 0.64f, 2.0f, 0.64f),
+                drawMesh(m_models.unitCone, makeBoxMV(view, (float)x, -0.55f, h.centerZ, 0.56f, 0.90f, 0.56f),
                          0.55f, 0.57f, 0.60f, 1.0f, false);
             }
         } else if (h.type == HAZ_LADDER_SHAFT) {
@@ -418,22 +418,18 @@ void Renderer3D::renderDynamicEntities(const World& world, const Player& player,
                  0.0f, 0.0f, 0.0f, 1.0f, true);
         C3D_Mtx baseMv;
         Mtx_Copy(&baseMv, &view);
-        Mtx_Translate(&baseMv, 0.0f, -0.45f, pit.z, true);
-        C3D_Mtx wallMv;
-        Mtx_Copy(&wallMv, &baseMv);
-        Mtx_Translate(&wallMv, m_models.qsBaseOffset, 0.0f, m_models.qsBaseOffset, true);
-        drawMesh(m_models.qsPitWalls, wallMv, 1.0f, 1.0f, 1.0f, 1.0f);
+        Mtx_Translate(&baseMv, 0.0f, 0.0f, pit.z, true);
 
         for (int s = 0; s < ModelLibrary::QS_SEGMENTS; s++) {
             const auto& seg = pit.segs[s];
             if (!seg.visible) continue;
             C3D_Mtx mL;
             Mtx_Copy(&mL, &baseMv);
-            Mtx_Translate(&mL, seg.leftX, seg.sinkY, m_models.qsBaseOffset, true);
+            Mtx_Translate(&mL, seg.leftX, seg.sinkY, 0.0f, true);
             drawMesh(m_models.qsSegL[s], mL, 1.0f, 1.0f, 1.0f, 1.0f);
             C3D_Mtx mR;
             Mtx_Copy(&mR, &baseMv);
-            Mtx_Translate(&mR, seg.rightX, seg.sinkY, m_models.qsBaseOffset, true);
+            Mtx_Translate(&mR, seg.rightX, seg.sinkY, 0.0f, true);
             drawMesh(m_models.qsSegR[s], mR, 1.0f, 1.0f, 1.0f, 1.0f);
         }
     }
@@ -584,32 +580,52 @@ void Renderer3D::renderArms(const Player& player, float fadeMult) {
     C3D_Mtx ident;
     Mtx_Identity(&ident);
 
-    // Zero-parallax monoscopic projection for arms so both eyes see them cleanly at the screen plane
+    // Zero-parallax monoscopic projection fixed to BASE_FOV so arms stay anchored during tunnel warp FOV
     C3D_Mtx armsProj;
-    Mtx_PerspTilt(&armsProj, C3D_AngleFromDegrees(player.fov), C3D_AspectRatioTop, 0.1f, 10.0f, false);
+    Mtx_PerspTilt(&armsProj, C3D_AngleFromDegrees(BASE_FOV), C3D_AspectRatioTop, 0.05f, 10.0f, false);
     C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER, m_uLocProjection, &armsProj);
 
-    // Draw arms directly in camera space (no depth clipping against near walls)
+    // Draw arms directly in camera space, strictly back-to-front (no depth clipping against near walls)
     C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
 
-    C3D_Mtx mL;
-    Mtx_Identity(&mL);
-    Mtx_Translate(&mL, player.armPosL[0], player.armPosL[1], player.armPosL[2], true);
-    Mtx_RotateX(&mL, player.armRotXL, true);
-    drawMesh(m_models.armLeft, mL, 1.0f, 1.0f, 1.0f, 1.0f);
-
-    C3D_Mtx mR;
-    Mtx_Identity(&mR);
-    Mtx_Translate(&mR, player.armPosR[0], player.armPosR[1], player.armPosR[2], true);
-    Mtx_RotateX(&mR, player.armRotXR, true);
-    drawMesh(m_models.armRight, mR, 1.0f, 1.0f, 1.0f, 1.0f);
-
     if (player.showGripBar) {
-        drawMesh(m_models.unitBox, makeBoxMV(ident, 0.0f, 0.15f, -0.45f, 0.56f, 0.09f, 0.09f),
-                 0.60f, 0.36f, 0.125f, 1.0f);
-        drawMesh(m_models.unitBox, makeBoxMV(ident, 0.0f, 2.15f, -0.95f, 0.08f, 4.0f, 0.08f, -0.3927f, 0.0f, 0.0f),
+        // Vine rope anchored flush to the center of the grip bar (0, 0.144, -0.690)
+        drawMesh(m_models.unitBox, makeBoxMV(ident, 0.0f, 2.081f, -1.185f, 0.08f, 4.0f, 0.08f, -0.25f, 0.0f, 0.0f),
                  0.235f, 0.431f, 0.157f, 1.0f);
+        // Wooden grip bar aligned to Harry's extended fists (±0.291, +0.144, -0.690)
+        drawMesh(m_models.unitBox, makeBoxMV(ident, 0.0f, 0.144f, -0.690f, 0.72f, 0.09f, 0.09f),
+                 0.60f, 0.36f, 0.125f, 1.0f);
+        // Vine knot wrapping the center of the bar
+        drawMesh(m_models.unitBox, makeBoxMV(ident, 0.0f, 0.17f, -0.690f, 0.12f, 0.14f, 0.12f),
+                 0.361f, 0.557f, 0.220f, 1.0f);
     }
+
+    C3D_Mtx mUpL;
+    Mtx_Identity(&mUpL);
+    Mtx_Translate(&mUpL, player.armPosL[0], player.armPosL[1], player.armPosL[2], true);
+    Mtx_RotateY(&mUpL, -player.armYaw, true);
+    Mtx_RotateX(&mUpL, player.armRotXL, true);
+
+    C3D_Mtx mUpR;
+    Mtx_Identity(&mUpR);
+    Mtx_Translate(&mUpR, player.armPosR[0], player.armPosR[1], player.armPosR[2], true);
+    Mtx_RotateY(&mUpR, player.armYaw, true);
+    Mtx_RotateX(&mUpR, player.armRotXR, true);
+
+    C3D_Mtx mForeL;
+    Mtx_Copy(&mForeL, &mUpL);
+    Mtx_Translate(&mForeL, 0.0f, -ModelLibrary::ARM_UPPER_LEN, 0.0f, true);
+    Mtx_RotateX(&mForeL, player.armElbowL, true);
+
+    C3D_Mtx mForeR;
+    Mtx_Copy(&mForeR, &mUpR);
+    Mtx_Translate(&mForeR, 0.0f, -ModelLibrary::ARM_UPPER_LEN, 0.0f, true);
+    Mtx_RotateX(&mForeR, player.armElbowR, true);
+
+    drawMesh(m_models.armForearmL, mForeL, 1.0f, 1.0f, 1.0f, 1.0f);
+    drawMesh(m_models.armForearmR, mForeR, 1.0f, 1.0f, 1.0f, 1.0f);
+    drawMesh(m_models.armUpper, mUpL, 1.0f, 1.0f, 1.0f, 1.0f);
+    drawMesh(m_models.armUpper, mUpR, 1.0f, 1.0f, 1.0f, 1.0f);
 
     C3D_DepthTest(true, GPU_GREATER, GPU_WRITE_ALL);
 }

@@ -29,11 +29,21 @@ constexpr uint32_t C_BAG_BLACK   = 0x111111;
 constexpr uint32_t C_HARRY_SHIRT = 0xc4b07b;
 constexpr uint32_t C_HARRY_SKIN  = 0xe0aa80;
 
+constexpr uint32_t C_PATH_BASE  = 0x9a7638;
+constexpr uint32_t C_PATH_SHADE = 0x846128;
+
+// Sparse pseudo-random pattern over (row 0..39, col 2..6) that repeats identically every screen
+static bool isTrailDarkTile(int r, int c) {
+    uint32_t h = ((uint32_t)r * 73856093u) ^ ((uint32_t)c * 19349663u) ^ 0x9e3779b9u;
+    h ^= (h >> 13);
+    h *= 0x85ebca6bu;
+    h ^= (h >> 16);
+    return (h % 7u) == 0u; // ~14% sparse speed-cue tiles
+}
+
 static VboMesh buildGroundVariant(GroundCutout cut, bool hasLogExitPit) {
     const uint32_t grassCol = 0x306c24;
     const uint32_t grassBdr = 0x489830;
-    const uint32_t pathCol  = 0x9a7638;
-    const uint32_t pathShd  = 0x825f26;
     const uint32_t wallColX = 0x5a3e1c;
     const uint32_t wallColZ = 0x4a3216;
     const float yb = -1.35f;
@@ -64,7 +74,7 @@ static VboMesh buildGroundVariant(GroundCutout cut, bool hasLogExitPit) {
             solid[r][c] = !overLogExit && (isEdge || (!overCentral && !overShaft));
             cellCol[r][c] = isEdge
                 ? (((x + iz) & 1) == 0 ? grassBdr : grassCol)
-                : (((x + iz) % 3) == 0 ? pathShd : pathCol);
+                : (isTrailDarkTile(r, c) ? C_PATH_SHADE : C_PATH_BASE);
         }
     }
 
@@ -538,18 +548,115 @@ static VboMesh buildBrickWallBricks() {
     return vb.build(0.5f, 0);
 }
 
-static VboMesh buildPlayerArm(bool isLeft) {
-    VoxelBuilder vb;
-    for (int y = 0; y <= 4; y++)
-        for (int x = -1; x <= 1; x++)
-            for (int z = -1; z <= 1; z++)
-                vb.add(x, y, z, C_HARRY_SHIRT);
-    for (int y = -3; y < 0; y++)
-        for (int x = -1; x <= 1; x++)
-            for (int z = -1; z <= 1; z++)
-                vb.add(x, y, z, C_HARRY_SKIN);
-    vb.add(isLeft ? 2 : -2, -2, 0, C_HARRY_SKIN);
-    return vb.build(0.08f, 1);
+static VboMesh buildPlayerArmUpper() {
+    std::vector<Vtx3D> verts;
+    verts.reserve(3 * 36);
+    // Ordered back-to-front for clean depthless painter's order (shoulder pivot at 0,0,0; elbow at y=-0.34)
+    appendBox(verts, -0.056f, -0.36f, -0.056f,  0.056f, -0.30f,  0.056f, C_HARRY_SKIN);
+    appendBox(verts, -0.072f, -0.32f, -0.072f,  0.072f, -0.26f,  0.072f, 0xb09a64);
+    appendBox(verts, -0.066f, -0.27f, -0.066f,  0.066f,  0.12f,  0.066f, C_HARRY_SHIRT);
+
+    VboMesh out;
+    uint32_t vCount = (uint32_t)verts.size();
+    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    if (!buf) return out;
+    for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
+    out.vbo = buf;
+    out.vertexCount = vCount;
+    return out;
+}
+
+static VboMesh buildPlayerForearm(bool isLeft) {
+    std::vector<Vtx3D> verts;
+    verts.reserve(4 * 36);
+    // Ordered back-to-front from fist (-Z) toward elbow pivot (0,0,0)
+    appendBox(verts, -0.058f, -0.058f, -0.32f,  0.058f,  0.058f, -0.22f, C_HARRY_SKIN);
+    if (isLeft) {
+        appendBox(verts,  0.050f,  0.010f, -0.29f,  0.082f,  0.060f, -0.23f, 0xd6a076);
+    } else {
+        appendBox(verts, -0.082f,  0.010f, -0.29f, -0.050f,  0.060f, -0.23f, 0xd6a076);
+    }
+    appendBox(verts, -0.048f, -0.048f, -0.23f,  0.048f,  0.048f, -0.18f, 0xd29c72);
+    appendBox(verts, -0.055f, -0.055f, -0.19f,  0.055f,  0.055f,  0.04f, C_HARRY_SKIN);
+
+    VboMesh out;
+    uint32_t vCount = (uint32_t)verts.size();
+    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    if (!buf) return out;
+    for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
+    out.vbo = buf;
+    out.vertexCount = vCount;
+    return out;
+}
+
+static VboMesh buildQuicksandHalfSegment(float x0, float x1, float z0, float z1) {
+    std::vector<Vtx3D> verts;
+    verts.reserve(96);
+
+    auto pushQuad = [&](const float p0[3], const float p1[3], const float p2[3], const float p3[3],
+                        float nx, float ny, float nz, uint32_t rgb, float shade) {
+        float r = minf(1.0f, (((rgb >> 16) & 0xFF) / 255.0f) * shade);
+        float g = minf(1.0f, (((rgb >> 8)  & 0xFF) / 255.0f) * shade);
+        float b = minf(1.0f, ((rgb & 0xFF)         / 255.0f) * shade);
+        const float* pts[4] = {p0, p1, p2, p3};
+        static const int triIdx[6] = {0, 1, 2, 0, 2, 3};
+        for (int k = 0; k < 6; k++) {
+            Vtx3D v;
+            v.pos[0] = pts[triIdx[k]][0];
+            v.pos[1] = pts[triIdx[k]][1];
+            v.pos[2] = pts[triIdx[k]][2];
+            v.nrm[0] = nx; v.nrm[1] = ny; v.nrm[2] = nz;
+            v.clr[0] = r; v.clr[1] = g; v.clr[2] = b; v.clr[3] = 1.0f;
+            verts.push_back(v);
+        }
+    };
+
+    // Subdivide top surface on the exact same (r, c) trail grid as buildGroundVariant()
+    // Pit center is at screen z = -30.0, so row r (screen [-(r+1)*1.5, -r*1.5]) maps to pit-local [30-(r+1)*1.5, 30-r*1.5].
+    for (int r = 13; r <= 26; r++) {
+        float rz0 = 30.0f - (r + 1) * 1.5f;
+        float rz1 = 30.0f - r * 1.5f;
+        float cz0 = maxf(z0, rz0);
+        float cz1 = minf(z1, rz1);
+        if (cz1 - cz0 <= 1e-4f) continue;
+        for (int c = 2; c <= 6; c++) {
+            float cx0 = (float)(c - 4) - 0.5f;
+            float cx1 = cx0 + 1.0f;
+            float qx0 = maxf(x0, cx0);
+            float qx1 = minf(x1, cx1);
+            if (qx1 - qx0 <= 1e-4f) continue;
+            uint32_t col = isTrailDarkTile(r, c) ? C_PATH_SHADE : C_PATH_BASE;
+            const float a[3] = {qx0, 0.0f, cz0}, b[3] = {qx0, 0.0f, cz1},
+                        d[3] = {qx1, 0.0f, cz1}, e[3] = {qx1, 0.0f, cz0};
+            pushQuad(a, b, d, e, 0.0f, 1.0f, 0.0f, col, 1.0f);
+        }
+    }
+
+    // Underside & vertical dirt sides start at y=-0.02 so no dark brown seam bleeds when closed
+    const float yTop = -0.02f;
+    const float yBot = -0.90f;
+    const uint32_t dirtCol = 0x543614;
+    struct SideFace { float p[4][3]; float n[3]; float shade; };
+    const SideFace sides[5] = {
+        {{{x1,yTop,z1},{x1,yBot,z1},{x1,yBot,z0},{x1,yTop,z0}}, { 1, 0, 0}, 0.92f}, // +X
+        {{{x0,yTop,z0},{x0,yBot,z0},{x0,yBot,z1},{x0,yTop,z1}}, {-1, 0, 0}, 0.92f}, // -X
+        {{{x0,yBot,z1},{x0,yBot,z0},{x1,yBot,z0},{x1,yBot,z1}}, { 0,-1, 0}, 0.78f}, // -Y
+        {{{x0,yTop,z1},{x0,yBot,z1},{x1,yBot,z1},{x1,yTop,z1}}, { 0, 0, 1}, 1.00f}, // +Z
+        {{{x1,yTop,z0},{x1,yBot,z0},{x0,yBot,z0},{x0,yTop,z0}}, { 0, 0,-1}, 0.88f}, // -Z
+    };
+    for (int f = 0; f < 5; f++) {
+        pushQuad(sides[f].p[0], sides[f].p[1], sides[f].p[2], sides[f].p[3],
+                 sides[f].n[0], sides[f].n[1], sides[f].n[2], dirtCol, sides[f].shade);
+    }
+
+    VboMesh out;
+    uint32_t vCount = (uint32_t)verts.size();
+    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    if (!buf) return out;
+    for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
+    out.vbo = buf;
+    out.vertexCount = vCount;
+    return out;
 }
 
 static void addVerts(uint32_t& total, const VboMesh& m) {
@@ -597,56 +704,24 @@ bool ModelLibrary::init() {
     treasureGold    = buildTreasureBar(true);     addVerts(totalVertices, treasureGold);
     treasureDiamond = buildTreasureDiamond();     addVerts(totalVertices, treasureDiamond);
 
-    // Opening Quicksand pit walls & 12 segments (matching OpeningQuicksandModel.js)
-    const float qsVs = 0.45f;
-    qsBaseOffset = -qsVs * 0.5f;
-    const int Z_MIN = -22, Z_MAX = 22;
-    {
-        VoxelBuilder vb;
-        for (int y = -4; y <= -1; y++) {
-            for (int x = -6; x <= 5; x++) {
-                vb.add(x, y, Z_MIN - 1, 0x382010);
-                vb.add(x, y, Z_MAX + 1, 0x382010);
-            }
-            for (int z = Z_MIN; z <= Z_MAX; z++) {
-                vb.add(-6, y, z, 0x301c0c);
-                vb.add( 6, y, z, 0x301c0c);
-            }
-        }
-        qsPitWalls = vb.build(qsVs, 0);
-        addVerts(totalVertices, qsPitWalls);
-    }
-    const int totalRows = Z_MAX - Z_MIN + 1;
+    // Opening Quicksand 12 seamless segments matching GCUT_CENTRAL_PIT (x in [-2.5, 2.5], z in [-10.5, 10.5])
+    qsBaseOffset = 0.0f;
+    const float qsHalfLen = 10.5f;
+    const float segLen = (qsHalfLen * 2.0f) / (float)QS_SEGMENTS; // 1.75m
     for (int s = 0; s < QS_SEGMENTS; s++) {
-        int zHi = Z_MAX - (s * totalRows) / QS_SEGMENTS;
-        int zLo = Z_MAX - ((s + 1) * totalRows) / QS_SEGMENTS + 1;
-        VoxelBuilder vbL, vbR;
-        for (int z = zLo; z <= zHi; z++) {
-            float d = -z * qsVs;
-            float d3 = fmodf(fmodf(d, 3.0f) + 3.0f, 3.0f);
-            bool isShadeZ = (d3 < 1.5f);
-            for (int x = -5; x <= 5; x++) {
-                bool isShadeX = (x >= -1 && x <= 1);
-                uint32_t col = (isShadeZ && isShadeX) ? 0x825f26 : 0x9a7638;
-                if (x < 0) {
-                    vbL.add(x, 0, z, col);
-                    vbL.add(x, -1, z, 0x543614);
-                } else {
-                    vbR.add(x, 0, z, col);
-                    vbR.add(x, -1, z, 0x543614);
-                }
-            }
-        }
-        qsSegL[s] = vbL.build(qsVs, 0);
-        qsSegR[s] = vbR.build(qsVs, 0);
+        float zHi = qsHalfLen - s * segLen;
+        float zLo = qsHalfLen - (s + 1) * segLen;
+        qsSegL[s] = buildQuicksandHalfSegment(-2.5f, 0.0f, zLo, zHi);
+        qsSegR[s] = buildQuicksandHalfSegment( 0.0f, 2.5f, zLo, zHi);
         addVerts(totalVertices, qsSegL[s]);
         addVerts(totalVertices, qsSegR[s]);
-        qsSegMinOff[s] = (zLo - 0.5f) * qsVs;
-        qsSegMaxOff[s] = (zHi + 0.5f) * qsVs;
+        qsSegMinOff[s] = zLo;
+        qsSegMaxOff[s] = zHi;
     }
 
-    armLeft  = buildPlayerArm(true);  addVerts(totalVertices, armLeft);
-    armRight = buildPlayerArm(false); addVerts(totalVertices, armRight);
+    armUpper    = buildPlayerArmUpper();    addVerts(totalVertices, armUpper);
+    armForearmL = buildPlayerForearm(true);  addVerts(totalVertices, armForearmL);
+    armForearmR = buildPlayerForearm(false); addVerts(totalVertices, armForearmR);
 
     return unitBox.valid() && tree.valid() && log.valid();
 }
@@ -683,7 +758,8 @@ void ModelLibrary::destroy() {
         qsSegL[s].destroy();
         qsSegR[s].destroy();
     }
-    armLeft.destroy();
-    armRight.destroy();
+    armUpper.destroy();
+    armForearmL.destroy();
+    armForearmR.destroy();
     totalVertices = 0;
 }
