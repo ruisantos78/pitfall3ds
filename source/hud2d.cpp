@@ -187,7 +187,7 @@ void HUD2D::renderMenu(const Settings& settings, int menuIndex) {
     bool en = (settings.lang == LANG_EN);
     drawBorderedBox(10, 10, 300, 220, C2D_Color32(16, 26, 14, 240), C2D_Color32(248, 216, 32, 255), 2.0f);
 
-    drawText("PITFALL! 3D", 160, 18, 0.85f, C2D_Color32(248, 216, 32, 255), C2D_AlignCenter);
+    drawText("PITFALL! 3DS", 160, 18, 0.85f, C2D_Color32(248, 216, 32, 255), C2D_AlignCenter);
     drawText(en ? "NINTENDO 3DS VOXEL EDITION" : "EDICAO VOXEL NINTENDO 3DS",
              160, 44, 0.40f, C2D_Color32(125, 216, 125, 255), C2D_AlignCenter);
 

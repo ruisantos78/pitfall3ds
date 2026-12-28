@@ -26,7 +26,7 @@ GRAPHICS        := gfx
 META            := meta
 INCLUDES        := source
 
-APP_TITLE       := Pitfall 3D
+APP_TITLE       := Pitfall 3DS
 APP_DESCRIPTION := First-Person Retro Voxel Port for Nintendo 3DS
 APP_AUTHOR      := ruisantos / cortana-ai
 ICON_PNG        := $(CURDIR)/$(META)/icon.png
