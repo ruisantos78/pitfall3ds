@@ -1,0 +1,98 @@
+; Pitfall 3D - PICA200 Vertex Shader
+; Supports MVP, view-space Lambert lighting + ambient, unlit flag, tint,
+; distance fog, and planar UVs from inpos.xz for warning stripe texture.
+
+.fvec projection[4]
+.fvec modelView[4]
+.fvec lightVec
+.fvec lightColor
+.fvec ambientColor
+.fvec tintColor
+.fvec fogColor
+.fvec fogParams  ; x=fogStart, y=invFogRange, z=unlitFlag (0=lit, 1=unlit), w=0
+
+.constf myconst(0.0, 1.0, 0.5, 0.0001)
+.alias zeros  myconst.xxxx
+.alias ones   myconst.yyyy
+.alias c_half myconst.zzzz
+.alias eps    myconst.wwww
+
+.out outpos position
+.out outclr color
+.out outtc0 texcoord0
+
+.alias inpos v0
+.alias innrm v1
+.alias inclr v2
+
+.proc main
+    ; r0 = (inpos.xyz, 1.0)
+    mov r0.xyz, inpos
+    mov r0.w,   ones
+
+    ; r1 = modelView * r0  (view-space position)
+    dp4 r1.x, modelView[0], r0
+    dp4 r1.y, modelView[1], r0
+    dp4 r1.z, modelView[2], r0
+    dp4 r1.w, modelView[3], r0
+
+    ; outpos = projection * r1
+    dp4 outpos.x, projection[0], r1
+    dp4 outpos.y, projection[1], r1
+    dp4 outpos.z, projection[2], r1
+    dp4 outpos.w, projection[3], r1
+
+    ; Compute planar texcoords for unit warning-stripe plane: u = x+0.5, v = z+0.5
+    add r7.xy, c_half, r0.xz
+    mov outtc0.xy, r7.xy
+    mov outtc0.zw, zeros
+
+    ; Transform normal into view space: r2 = normalize(modelView * vec4(innrm, 0))
+    mov r0.xyz, innrm
+    mov r0.w,   zeros
+    dp4 r2.x, modelView[0], r0
+    dp4 r2.y, modelView[1], r0
+    dp4 r2.z, modelView[2], r0
+    mov r2.w, zeros
+    dp3 r3.x, r2, r2
+    max r3.x, eps, r3.x
+    rsq r3.x, r3.x
+    mul r2.xyz, r3.xxx, r2.xyz
+
+    ; Diffuse term: r4.x = max(0, dot(n, lightVec))
+    dp3 r4.x, lightVec, r2
+    max r4.x, zeros, r4.x
+
+    ; litRgb = ambientColor + lightColor * ndl
+    mov r5.xyz, lightColor.xyz
+    mul r5.xyz, r5.xyz, r4.xxx
+    add r5.xyz, ambientColor.xyz, r5.xyz
+
+    ; Mix toward (1,1,1) when unlitFlag == 1
+    mov r6.xyz, fogParams.zzz
+    add r7.xyz, ones, -r5.xyz
+    mad r5.xyz, r7.xyz, r6.xyz, r5.xyz
+
+    ; baseColor = inclr * tintColor (move input v2 to temp first)
+    mov r3, inclr
+    mul r3, tintColor, r3
+    mul r3.xyz, r3.xyz, r5.xyz
+
+    ; Distance fog: dist = -r1.z (view space RH)
+    mov r4.x, -r1.z
+    add r4.x, -fogParams.x, r4.x
+    mul r4.x, fogParams.y, r4.x
+    max r4.x, zeros, r4.x
+    min r4.x, ones, r4.x
+
+    ; outclr.rgb = mix(r3.rgb, fogColor.rgb, fogFactor)
+    mov r6.xyz, fogColor.xyz
+    add r7.xyz, r6.xyz, -r3.xyz
+    mad r3.xyz, r7.xyz, r4.xxx, r3.xyz
+
+    ; Clamp to [0, 1] and output
+    max r3, zeros, r3
+    min outclr, ones, r3
+
+    end
+.end

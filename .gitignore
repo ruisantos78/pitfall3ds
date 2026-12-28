@@ -1,0 +1,19 @@
+# Build and compiled outputs
+build/
+output/
+*.o
+*.d
+*.map
+*.elf
+*.shbin
+*.t3x
+*.smdh
+*.bnr
+*.3dsx
+*.3ds
+*.cia
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store

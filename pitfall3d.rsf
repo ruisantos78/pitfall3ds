@@ -1,0 +1,153 @@
+BasicInfo:
+  Title                   : "Pitfall 3D"
+  CompanyCode             : "00"
+  ProductCode             : "CTR-P-PF3D"
+  ContentType             : Application
+  Logo                    : Homebrew
+
+TitleInfo:
+  UniqueId                : 0x50F3D
+  Category                : Application
+
+Option:
+  UseOnSD                 : true
+  EnableCompress          : true
+  FreeProductCode         : true
+  EnableCrypt             : false
+  MediaFootPadding        : false
+
+AccessControlInfo:
+  IdealProcessor                : 0
+  AffinityMask                  : 1
+  Priority                      : 16
+  MaxCpu                        : 0x9E
+  DisableDebug                  : false
+  EnableForceDebug              : false
+  CanWriteSharedPage            : true
+  CanUsePrivilegedPriority      : false
+  CanUseNonAlphabetAndNumber    : true
+  PermitMainFunctionArgument    : true
+  CanShareDeviceMemory          : true
+  RunnableOnSleep               : false
+  SpecialMemoryArrange          : true
+  CoreVersion                   : 2
+  SystemMode                    : 64MB
+  MemoryType                    : Application
+  ResourceLimitCategory         : Application
+  HandleTableSize               : 0x200
+  ReleaseKernelMajor            : "02"
+  ReleaseKernelMinor            : "33"
+  DescVersion                   : 2
+  EnableL2Cache                 : false
+  CanAccessCore2                : false
+  CpuSpeed                      : 268MHz
+  SystemModeExt                 : Legacy
+  IORegisterMapping:
+    - 1ff00000-1ff7ffff
+  MemoryMapping:
+    - 1f000000-1f5fffff:r
+  SystemCallAccess:
+    ControlMemory: 1
+    QueryMemory: 2
+    ExitProcess: 3
+    GetProcessAffinityMask: 4
+    SetProcessAffinityMask: 5
+    GetProcessIdealProcessor: 6
+    SetProcessIdealProcessor: 7
+    CreateThread: 8
+    ExitThread: 9
+    SleepThread: 10
+    GetThreadPriority: 11
+    SetThreadPriority: 12
+    GetThreadAffinityMask: 13
+    SetThreadAffinityMask: 14
+    GetThreadIdealProcessor: 15
+    SetThreadIdealProcessor: 16
+    GetCurrentProcessorNumber: 17
+    Run: 18
+    CreateMutex: 19
+    ReleaseMutex: 20
+    CreateSemaphore: 21
+    ReleaseSemaphore: 22
+    CreateEvent: 23
+    SignalEvent: 24
+    ClearEvent: 25
+    CreateTimer: 26
+    SetTimer: 27
+    CancelTimer: 28
+    ClearTimer: 29
+    SleepTimer: 30
+    GetTime: 31
+    GetSystemTick: 32
+    CreateMemoryBlock: 33
+    MapMemoryBlock: 34
+    UnmapMemoryBlock: 35
+    CreateAddressArbiter: 36
+    ArbitrateAddress: 37
+    CloseHandle: 38
+    WaitSynchronization1: 39
+    WaitSynchronizationN: 40
+    SignalAndCloseHandle: 41
+    DuplicateHandle: 42
+    GetHandlePointedBy: 43
+    CreateTransferMemory: 44
+    GetThreadId: 45
+    GetProcessId: 46
+    GetProcessIdOfThread: 47
+    GetThreadInfo: 48
+    GetProcessInfo: 49
+    GetSystemInfo: 50
+    GetResourceLimit: 51
+    GetResourceLimitLimitValues: 52
+    GetResourceLimitCurrentValues: 53
+    SetThreadActivity: 54
+    GetThreadContext: 55
+    Break: 60
+    OutputDebugString: 61
+    GetInfo: 62
+  ServiceAccessControl:
+    - APT:U
+    - cfg:u
+    - dsp::DSP
+    - fs:USER
+    - gsp::Gpu
+    - hid:USER
+    - ndm:u
+    - ptm:u
+    - pxi:dev
+    - am:net
+    - ac:u
+    - boss:U
+    - cam:u
+    - frd:u
+    - http:C
+    - ir:u
+    - mic:u
+    - nfc:u
+    - news:u
+    - nwm:U
+    - soc:U
+    - ssl:C
+    - y2r:u
+  FileSystemAccess:
+    - DirectSdmc
+
+SystemControlInfo:
+  AppType: Application
+  SaveDataSize: 0KB
+  RemasterVersion: 0
+  StackSize: 0x40000
+  JumpId: 0x00040000050F3D00
+  Dependency:
+    am: 0x0000000000000000
+    cfg: 0x0000000000000000
+    dsp: 0x0000000000000000
+    fs: 0x0000000000000000
+    gsp: 0x0000000000000000
+    hid: 0x0000000000000000
+    ndm: 0x0000000000000000
+    ptm: 0x0000000000000000
+
+CardInfo:
+  MediaSize: 128MB
+  MediaType: Card1
