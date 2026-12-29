@@ -111,7 +111,7 @@ $(BUILD)/%_t3x.o $(BUILD)/%_t3x.h: $(BUILD)/%.t3x
 	@$(CC) $(ASFLAGS) -c -o $(BUILD)/$*_t3x.o $(BUILD)/$*_t3x.s
 
 # 3. C++17 compilation (depends on generated shader & texture headers)
-$(BUILD)/%.o: $(SOURCES)/%.cpp $(HDR_SHBIN) $(HDR_T3X) | dirs
+$(BUILD)/%.o: $(SOURCES)/%.cpp $(wildcard $(SOURCES)/*.hpp) $(HDR_SHBIN) $(HDR_T3X) | dirs
 	@echo "[CXX] $<"
 	@$(CXX) $(CXXFLAGS) -c $< -o $@
 

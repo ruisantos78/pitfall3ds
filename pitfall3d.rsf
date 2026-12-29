@@ -3,7 +3,7 @@ BasicInfo:
   CompanyCode             : "00"
   ProductCode             : "CTR-P-PF3D"
   ContentType             : Application
-  Logo                    : Homebrew
+  Logo                    : Nintendo
 
 TitleInfo:
   UniqueId                : 0x50F3D

@@ -108,7 +108,7 @@ def make_banner():
     print(f"Wrote {out} ({img.size})")
 
 def make_banner_wav():
-    sr = 22050
+    sr = 44100  # HOME banner audio must be 44100 Hz stereo
     # Exact SFX_TARZAN vine yell sequence from source/audio.cpp (1.40s)
     notes = [
         (100.0, 0.35),
@@ -130,13 +130,14 @@ def make_banner_wav():
                 env = (n - k) / 160.0
             phase += freq / sr
             val = 1.0 if (phase - math.floor(phase)) < 0.5 else -1.0
-            samples.append(int(val * env * 9100))
+            samples.append(int(val * env * 29000))
     out = PROJECT / "meta/banner.wav"
     with wave.open(str(out), "wb") as wf:
-        wf.setnchannels(1)
+        wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(sr)
-        wf.writeframes(struct.pack("<" + "h" * len(samples), *samples))
+        stereo = [v for x in samples for v in (x, x)]
+        wf.writeframes(struct.pack("<" + "h" * len(stereo), *stereo))
     print(f"Wrote {out} ({len(samples)} samples, {len(samples)/sr:.2f}s)")
 
 def make_warning_stripe():

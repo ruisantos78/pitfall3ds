@@ -177,7 +177,6 @@ int main() {
             switch (act) {
                 case MACT_START_GAME:
                     startFreshRun();
-                    g_audio.playTarzanYell();
                     state = STATE_PLAYING;
                     break;
                 case MACT_OPEN_OPTIONS:
