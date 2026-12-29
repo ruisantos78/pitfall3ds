@@ -82,6 +82,7 @@ OUT_CIA   := $(OUTPUT_DIR)/$(TARGET).cia
 EMSDK_LOCAL     := /Volumes/Users/ruisantos/Sandboxes/.tools/emsdk
 EMXX            ?= $(shell command -v em++ 2>/dev/null || echo $(EMSDK_LOCAL)/upstream/emscripten/em++)
 WEB_DIST        := web/dist
+WEB_PORT        ?= 8080
 WEB_CORE_CPPS   := $(SOURCES)/world.cpp $(SOURCES)/player.cpp $(SOURCES)/voxel_mesh.cpp \
                    $(SOURCES)/models.cpp $(SOURCES)/scene_renderer.cpp
 WEB_PLAT_CPPS   := web/gfx_webgl2.cpp web/audio_web.cpp web/main_web.cpp
@@ -90,7 +91,7 @@ WEB_FLAGS       := -O2 -std=gnu++17 -fno-rtti -fno-exceptions -Wall -Wextra -Wno
                    -sUSE_WEBGL2=1 -sFULL_ES3=1 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=web \
                    -sEXPORTED_RUNTIME_METHODS='["cwrap"]'
 
-.PHONY: all 3ds web clean clean-3ds clean-web dirs
+.PHONY: all 3ds web run clean clean-3ds clean-web dirs
 
 all: 3ds
 
@@ -121,6 +122,10 @@ web: $(WEB_CORE_CPPS) $(WEB_PLAT_CPPS) $(WEB_HEADERS) web/index.html web/style.c
 	@echo "WEB WASM BUILD COMPLETE:"
 	@ls -lh $(WEB_DIST)/
 	@echo "=========================================="
+
+run: web
+	@echo "Serving Pitfall 3DS WebAssembly at http://localhost:$(WEB_PORT) (Ctrl+C to stop)"
+	@python3 -m http.server -d $(WEB_DIST) $(WEB_PORT)
 
 dirs:
 	@mkdir -p $(BUILD) $(OUTPUT_DIR)

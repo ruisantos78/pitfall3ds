@@ -119,13 +119,8 @@ AGENTS.md                     Technical architecture and hardware invariants gui
 ```bash
 make        # Same as `make 3ds`: builds output/pitfall3d.3dsx, .3ds, and .cia
 make web    # Builds web/dist/ (pitfall3d.js, pitfall3d.wasm, HTML/CSS/JS) via Emscripten
+make run    # Builds web/dist/ and serves it locally at http://localhost:8080 (override with WEB_PORT=...)
 make clean  # Removes build/, output/, and web/dist/
-```
-
-Run the WebAssembly build locally:
-
-```bash
-python3 -m http.server -d web/dist 8080
 ```
 
 Optional regeneration scripts:
