@@ -1,5 +1,7 @@
 # 🕹️ Pitfall 3DS — Nintendo 3DS & WebAssembly Edition
 
+**▶ Play online (WebAssembly): https://ruisantos78.github.io/pitfall3ds/**
+
 A unified C++17 **first-person (FPS)** recreation of the Atari 2600 classic **Pitfall!** with a retro voxel aesthetic — built from a **single shared codebase** targeting both real **Nintendo 3DS** hardware (`devkitARM`, `citro3d`, `citro2d`, `NDSP`) and the **Web** (`Emscripten`, `WebGL2`, `Web Audio API`) with full Desktop, Mobile Touch, and Xbox Controller support.
 
 ---
@@ -147,12 +149,6 @@ Optional regeneration scripts:
 python3 scripts/generate_map_data.py
 python3 scripts/generate_assets.py
 ```
-
-### GitHub Pages Auto-Deploy
-
-The repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which installs Emscripten (`mymindstorm/setup-emsdk@v14`), runs `make web`, and deploys `web/dist/` to GitHub Pages on every push to `main` (and via manual `workflow_dispatch`).
-
-In your GitHub mirror repository, set **Settings → Pages → Source** to **GitHub Actions**.
 
 ---
 
