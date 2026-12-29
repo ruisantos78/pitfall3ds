@@ -1,5 +1,7 @@
 #pragma once
+#ifdef __3DS__
 #include <3ds.h>
+#endif
 #include <cstdint>
 
 enum SfxId : uint8_t {
@@ -25,7 +27,9 @@ enum SfxId : uint8_t {
 struct SfxBuffer {
     int16_t* pcm = nullptr;
     uint32_t sampleCount = 0;
+#ifdef __3DS__
     ndspWaveBuf waveBuf;
+#endif
 };
 
 class AudioSystem {
@@ -60,7 +64,9 @@ private:
 
     bool m_ready = false;
     bool m_enabled = true;
+#ifdef __3DS__
     int  m_nextChannel = 0;
-    u64  m_lastKnockMs = 0;
+#endif
+    uint64_t m_lastKnockMs = 0;
     SfxBuffer m_sfx[SFX_COUNT];
 };

@@ -3,13 +3,16 @@
 #include "audio.hpp"
 #include <cmath>
 #include <cstdio>
+#ifdef __3DS__
 #include <sys/stat.h>
+#endif
 
 extern AudioSystem g_audio;
 
 static constexpr float PI_F = 3.14159265358979f;
 
 static void saveHighScore(uint32_t hs) {
+#ifdef __3DS__
     mkdir("sdmc:/3ds", 0777);
     mkdir("sdmc:/3ds/pitfall3d", 0777);
     FILE* f = fopen("sdmc:/3ds/pitfall3d/highscore.bin", "wb");
@@ -17,6 +20,9 @@ static void saveHighScore(uint32_t hs) {
         fwrite(&hs, sizeof(hs), 1, f);
         fclose(f);
     }
+#else
+    (void)hs;
+#endif
 }
 
 void Player::reset() {
@@ -160,7 +166,7 @@ void Player::update(float delta, const InputState& in, World& world, Settings& s
 
     if (isDying) return;
     if (isTripped) {
-        updateArmsAndCamera(delta, in.peekHeld);
+        updateArmsAndCamera(delta, in.peekHeld, settings.headBobEnabled);
         return;
     }
 
@@ -192,7 +198,7 @@ void Player::update(float delta, const InputState& in, World& world, Settings& s
     }
 
     if (!isDying) {
-        updateArmsAndCamera(delta, in.peekHeld);
+        updateArmsAndCamera(delta, in.peekHeld, settings.headBobEnabled);
     }
 }
 
@@ -768,7 +774,7 @@ void Player::checkCollisions(World& world, Settings& settings) {
     }
 }
 
-void Player::updateArmsAndCamera(float delta, bool peekHeld) {
+void Player::updateArmsAndCamera(float delta, bool peekHeld, bool headBobEnabled) {
     bool isMoving = fabsf(vz) > 0.5f;
     showGripBar = false;
 
@@ -806,8 +812,10 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     if (isMoving && isGrounded) {
         bobTimer += delta * (warpActive ? 15.0f : 12.0f);
         float bs = sinf(bobTimer);
-        bobY = bs * 0.05f;
-        bobPitch = bs * 0.015f;
+        if (headBobEnabled) {
+            bobY = bs * 0.05f;
+            bobPitch = bs * 0.015f;
+        }
         if ((lastBobSin >= 0.0f && bs < 0.0f) || (lastBobSin < 0.0f && bs >= 0.0f)) {
             g_audio.playStep();
         }

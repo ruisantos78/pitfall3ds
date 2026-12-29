@@ -98,6 +98,7 @@ struct Settings {
     Lang lang = LANG_EN;
     bool soundEnabled = true;
     bool minimapEnabled = true;
+    bool headBobEnabled = true;
     uint32_t highScore = 0;
 };
 

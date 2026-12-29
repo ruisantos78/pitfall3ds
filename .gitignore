@@ -1,6 +1,7 @@
 # Build and compiled outputs
 build/
 output/
+web/dist/
 *.o
 *.d
 *.map
