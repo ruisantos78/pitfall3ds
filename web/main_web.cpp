@@ -242,7 +242,6 @@ void web_start_run() {
     g_pendingActionJust = false;
     g_pendingTurnJust = false;
     g_state = STATE_PLAYING;
-    g_audio.playTarzanYell();
 }
 
 EMSCRIPTEN_KEEPALIVE

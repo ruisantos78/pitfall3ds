@@ -13,7 +13,9 @@ $(error "Please set DEVKITARM in your environment. export DEVKITARM=<path to>dev
 endif
 
 TOPDIR ?= $(CURDIR)
+ifneq ($(wildcard $(DEVKITARM)/3ds_rules),)
 include $(DEVKITARM)/3ds_rules
+endif
 
 #---------------------------------------------------------------------------------
 # Project configuration
@@ -92,7 +94,12 @@ WEB_FLAGS       := -O2 -std=gnu++17 -fno-rtti -fno-exceptions -Wall -Wextra -Wno
 
 all: 3ds
 
-3ds: dirs $(OUT_3DSX) $(OUT_3DS) $(OUT_CIA)
+3ds:
+	@if [ ! -f "$(DEVKITARM)/3ds_rules" ]; then \
+		echo "Error: devkitARM not found at $(DEVKITARM). Set DEVKITPRO/DEVKITARM to build 3DS targets."; \
+		exit 1; \
+	fi
+	@$(MAKE) --no-print-directory dirs $(OUT_3DSX) $(OUT_3DS) $(OUT_CIA)
 	@echo "=========================================="
 	@echo "3DS BUILD COMPLETE:"
 	@ls -lh $(OUT_3DSX) $(OUT_3DS) $(OUT_CIA)
