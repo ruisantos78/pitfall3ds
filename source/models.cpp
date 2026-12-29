@@ -1,5 +1,4 @@
 #include "models.hpp"
-#include <3ds.h>
 #include <cmath>
 #include <algorithm>
 
@@ -144,7 +143,7 @@ static VboMesh buildGroundVariant(GroundCutout cut, bool hasLogExitPit) {
     VboMesh out;
     if (verts.empty()) return out;
     uint32_t vCount = (uint32_t)verts.size();
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
     out.vbo = buf;
@@ -209,7 +208,7 @@ static VboMesh buildTree() {
 
     VboMesh out;
     uint32_t vCount = (uint32_t)verts.size();
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
     out.vbo = buf;
@@ -566,7 +565,7 @@ static VboMesh buildPlayerArmUpper() {
 
     VboMesh out;
     uint32_t vCount = (uint32_t)verts.size();
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
     out.vbo = buf;
@@ -589,7 +588,7 @@ static VboMesh buildPlayerForearm(bool isLeft) {
 
     VboMesh out;
     uint32_t vCount = (uint32_t)verts.size();
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
     out.vbo = buf;
@@ -659,7 +658,7 @@ static VboMesh buildQuicksandHalfSegment(float x0, float x1, float z0, float z1)
 
     VboMesh out;
     uint32_t vCount = (uint32_t)verts.size();
-    Vtx3D* buf = (Vtx3D*)linearAlloc(vCount * sizeof(Vtx3D));
+    Vtx3D* buf = allocMeshVerts(vCount);
     if (!buf) return out;
     for (uint32_t i = 0; i < vCount; i++) buf[i] = verts[i];
     out.vbo = buf;

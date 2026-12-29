@@ -3,13 +3,16 @@
 #include "audio.hpp"
 #include <cmath>
 #include <cstdio>
+#ifdef __3DS__
 #include <sys/stat.h>
+#endif
 
 extern AudioSystem g_audio;
 
 static constexpr float PI_F = 3.14159265358979f;
 
 static void saveHighScore(uint32_t hs) {
+#ifdef __3DS__
     mkdir("sdmc:/3ds", 0777);
     mkdir("sdmc:/3ds/pitfall3d", 0777);
     FILE* f = fopen("sdmc:/3ds/pitfall3d/highscore.bin", "wb");
@@ -17,6 +20,9 @@ static void saveHighScore(uint32_t hs) {
         fwrite(&hs, sizeof(hs), 1, f);
         fclose(f);
     }
+#else
+    (void)hs;
+#endif
 }
 
 void Player::reset() {

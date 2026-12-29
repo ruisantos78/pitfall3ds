@@ -120,12 +120,14 @@ pitfall3ds/
 ## 🛠️ Build, Packaging & Release Policy
 
 ```bash
-make        # Compiles shaders, textures, C++17 sources, links ELF, outputs .3dsx/.3ds/.cia
-make clean  # Removes build/ and output/
+make        # Same as `make 3ds`: outputs .3dsx/.3ds/.cia in output/
+make web    # Builds WebAssembly + WebGL2 + WebAudio bundle in web/dist/ via em++
+make clean  # Removes build/, output/, and web/dist/
 ```
 
-- Always run `make` and verify **zero compiler errors/warnings** after modifying source files or shaders.
-- `build/` and `output/` are gitignored. **Do not commit compiled binaries** (`.3dsx`, `.3ds`, `.cia`, `.elf`, `.shbin`, `.t3x`, `.smdh`, `.bnr`).
+- Always run `make clean && make` after modifying headers/structs so object files never go stale.
+- Both Nintendo 3DS and Web share `source/{types,map_data,world,player,voxel_mesh,models,gfx_math,gfx_backend,scene_renderer,audio_synth}.*`; platform glue lives in `source/{main,renderer3d,hud2d,audio}.*` (3DS) and `web/*` (Emscripten/WebGL2/WebAudio/HTML/JS).
+- `build/`, `output/`, and `web/dist/` are gitignored. **Do not commit compiled binaries** (`.3dsx`, `.3ds`, `.cia`, `.elf`, `.shbin`, `.t3x`, `.smdh`, `.bnr`, `.wasm`).
 - Compiled release artifacts are uploaded exclusively to **Gitea Releases** after maintainer approval on `main`.
 
 ---

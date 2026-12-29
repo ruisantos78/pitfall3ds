@@ -3,7 +3,7 @@
 #include <vector>
 #include "types.hpp"
 
-// Interleaved vertex format stored in linearAlloc RAM for PICA200 VBOs.
+// Interleaved vertex format stored in linearAlloc RAM on 3DS (or heap on Web) for VBOs.
 // Size = 40 bytes (10 floats).
 struct Vtx3D {
     float pos[3];
@@ -11,11 +11,21 @@ struct Vtx3D {
     float clr[4];
 };
 
+Vtx3D* allocMeshVerts(uint32_t count);
+void   freeMeshVerts(Vtx3D* ptr);
+
 struct VboMesh {
     Vtx3D* vbo = nullptr;
     uint32_t vertexCount = 0;
+#ifndef __3DS__
+    uint32_t gpuHandle = 0;
+#endif
 
-    bool valid() const { return vbo != nullptr && vertexCount > 0; }
+    bool valid() const { return vertexCount > 0 && (vbo != nullptr
+#ifndef __3DS__
+        || gpuHandle != 0
+#endif
+    ); }
     void destroy();
 };
 

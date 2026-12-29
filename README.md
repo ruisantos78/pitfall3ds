@@ -53,11 +53,12 @@ A native C++17 **first-person (FPS)** port of **Pitfall 3D** for the Nintendo 3D
 ## 📁 Repository Structure
 
 ```text
-source/         C++17 game source code and PICA200 vertex shader (vshader.v.pica)
+source/         Shared C++17 engine (world, player, voxel models, SceneRenderer, audio synth) + 3DS backend
+web/            WebAssembly/WebGL2/WebAudio backend + responsive HTML/CSS/JS frontend (mobile + Xbox controller)
 gfx/            Texture sources (warning_stripe.png, warning_stripe.t3s)
 meta/           HOME Menu icon, banner image, and banner audio
 scripts/        Asset and 255-screen LFSR map data generation scripts
-Makefile        devkitARM build system (.3dsx, .3ds, and .cia targets)
+Makefile        Unified devkitARM (3DS) and Emscripten (WebAssembly) build system
 pitfall3d.rsf   ROM specification file for makerom
 README.md       Project overview, controls, and build guide
 AGENTS.md       Technical architecture and hardware guide for contributors & AI agents
@@ -79,9 +80,23 @@ Ensure `DEVKITPRO` and `DEVKITARM` are set in your environment (defaults to `/op
 ### Build Commands
 
 ```bash
-make        # Builds output/pitfall3d.3dsx, output/pitfall3d.3ds, and output/pitfall3d.cia
-make clean  # Removes build/ and output/
+make        # Same as `make 3ds`: builds output/pitfall3d.3dsx, .3ds, and .cia
+make web    # Builds web/dist/ (pitfall3d.js, pitfall3d.wasm, HTML/CSS/JS) via Emscripten
+make clean  # Removes build/, output/, and web/dist/
 ```
+
+To run the WebAssembly build locally:
+
+```bash
+python3 -m http.server -d web/dist 8080
+```
+
+### Web Controls (Desktop, Mobile & Xbox Controller)
+
+- **Keyboard:** `W`/`↑` and `S`/`↓` move, `Space`/`Enter` jump/vine/ladder, `A`/`D`/`←`/`→`/`X` turn 180°, `R`/`Shift` peek, `M`/`Y` toggle minimap, `P`/`Esc` pause, `L` mute.
+- **Mouse:** Left-click jumps when touch controls are hidden.
+- **Mobile Touch:** Auto-shown on touch devices (toggleable in Options): `▲`/`▼` move, `●` jump/action, `⇄` turn 180°.
+- **Xbox / Gamepad API:** Left Stick / D-Pad Up-Down move, `A`/`B`/`RT`/`RB` jump/action/confirm, `X`/`Y`/`LB`/D-Pad Left-Right turn, `LT` peek, `Start` pause, `Back`/`Select` toggle minimap, plus menu navigation.
 
 Optional regeneration scripts:
 
