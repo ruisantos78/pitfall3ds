@@ -1,5 +1,7 @@
 # 🕹️ Pitfall 3DS — Nintendo 3DS & WebAssembly Edition
 
+**▶ Play online (WebAssembly): https://ruisantos78.github.io/pitfall3ds/**
+
 A unified C++17 **first-person (FPS)** recreation of the Atari 2600 classic **Pitfall!** with a retro voxel aesthetic — built from a **single shared codebase** targeting both real **Nintendo 3DS** hardware (`devkitARM`, `citro3d`, `citro2d`, `NDSP`) and the **Web** (`Emscripten`, `WebGL2`, `Web Audio API`) with full Desktop, Mobile Touch, and Xbox Controller support.
 
 ---
