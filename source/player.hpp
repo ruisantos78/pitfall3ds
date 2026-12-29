@@ -95,7 +95,7 @@ private:
     bool tryVineTransfer(const World& world);
     void releaseVine(const World& world);
     void checkCollisions(World& world, Settings& settings);
-    void updateArmsAndCamera(float delta, bool peekHeld);
+    void updateArmsAndCamera(float delta, bool peekHeld, bool headBobEnabled);
     float getSurfaceElevation(World& world, float qz, Settings& settings);
     int getCrocodileAt(const World& world, float qz) const;
     int getLadderShaftAt(const World& world, float qz, float margin) const;

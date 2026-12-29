@@ -105,12 +105,13 @@
         lang: raw.lang === 'pt' ? 'pt' : 'en',
         sound: raw.sound !== false,
         minimap: raw.minimap !== false,
+        headBob: raw.headBob !== false,
         crt: raw.crt !== false,
         touch: typeof raw.touch === 'boolean' ? raw.touch : detectMobile(),
         highScore: Number.isFinite(raw.highScore) ? Math.max(0, raw.highScore | 0) : 0
       };
     } catch {
-      return { lang: 'en', sound: true, minimap: true, crt: true, touch: detectMobile(), highScore: 0 };
+      return { lang: 'en', sound: true, minimap: true, headBob: true, crt: true, touch: detectMobile(), highScore: 0 };
     }
   }
 
@@ -172,6 +173,8 @@
       ? (pt ? 'SOM: LIGADO' : 'SOUND: ON') : (pt ? 'SOM: DESLIGADO' : 'SOUND: OFF');
     document.getElementById('btn-minimap').textContent = prefs.minimap
       ? (pt ? 'MINIMAPA: LIGADO' : 'MINIMAP: ON') : (pt ? 'MINIMAPA: DESLIGADO' : 'MINIMAP: OFF');
+    document.getElementById('btn-headbob').textContent = prefs.headBob
+      ? (pt ? 'BALANCO CAMERA: LIGADO' : 'HEAD BOB: ON') : (pt ? 'BALANCO CAMERA: DESLIGADO' : 'HEAD BOB: OFF');
     document.getElementById('btn-crt').textContent = prefs.crt ? 'CRT: ON' : 'CRT: OFF';
     document.getElementById('btn-touch-toggle').textContent = prefs.touch ? 'TOUCH: ON' : 'TOUCH: OFF';
     document.getElementById('btn-fullscreen').textContent = document.fullscreenElement
@@ -429,6 +432,7 @@
       setSound: Module.cwrap('web_set_sound', null, ['number']),
       setLang: Module.cwrap('web_set_lang', null, ['number']),
       setMinimap: Module.cwrap('web_set_minimap', null, ['number']),
+      setHeadBob: Module.cwrap('web_set_headbob', null, ['number']),
       setHighScore: Module.cwrap('web_set_high_score', null, ['number']),
       stepAndRender: Module.cwrap('web_step_and_render', null, ['number']),
       getHudJson: Module.cwrap('web_get_hud_json', 'string', [])
@@ -446,6 +450,7 @@
     api.setLang(prefs.lang === 'pt' ? 0 : 1);
     api.setSound(prefs.sound ? 1 : 0);
     api.setMinimap(prefs.minimap ? 1 : 0);
+    api.setHeadBob(prefs.headBob ? 1 : 0);
     api.setHighScore(prefs.highScore);
     applyTexts();
     setUiMode('menu');
@@ -480,6 +485,11 @@
     document.getElementById('btn-minimap').addEventListener('click', () => {
       prefs.minimap = !prefs.minimap;
       api.setMinimap(prefs.minimap ? 1 : 0);
+      saveSettings(); applyTexts();
+    });
+    document.getElementById('btn-headbob').addEventListener('click', () => {
+      prefs.headBob = !prefs.headBob;
+      api.setHeadBob(prefs.headBob ? 1 : 0);
       saveSettings(); applyTexts();
     });
     document.getElementById('btn-crt').addEventListener('click', () => {

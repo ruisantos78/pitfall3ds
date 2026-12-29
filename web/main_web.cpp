@@ -198,6 +198,7 @@ int web_init(int width, int height) {
     g_settings.lang = LANG_EN;
     g_settings.soundEnabled = true;
     g_settings.minimapEnabled = true;
+    g_settings.headBobEnabled = true;
 
     g_audio.init();
     g_audio.setEnabled(g_settings.soundEnabled);
@@ -273,6 +274,11 @@ void web_set_lang(int lang) {
 EMSCRIPTEN_KEEPALIVE
 void web_set_minimap(int enabled) {
     g_settings.minimapEnabled = (enabled != 0);
+}
+
+EMSCRIPTEN_KEEPALIVE
+void web_set_headbob(int enabled) {
+    g_settings.headBobEnabled = (enabled != 0);
 }
 
 EMSCRIPTEN_KEEPALIVE

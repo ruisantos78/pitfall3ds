@@ -166,7 +166,7 @@ void Player::update(float delta, const InputState& in, World& world, Settings& s
 
     if (isDying) return;
     if (isTripped) {
-        updateArmsAndCamera(delta, in.peekHeld);
+        updateArmsAndCamera(delta, in.peekHeld, settings.headBobEnabled);
         return;
     }
 
@@ -198,7 +198,7 @@ void Player::update(float delta, const InputState& in, World& world, Settings& s
     }
 
     if (!isDying) {
-        updateArmsAndCamera(delta, in.peekHeld);
+        updateArmsAndCamera(delta, in.peekHeld, settings.headBobEnabled);
     }
 }
 
@@ -774,7 +774,7 @@ void Player::checkCollisions(World& world, Settings& settings) {
     }
 }
 
-void Player::updateArmsAndCamera(float delta, bool peekHeld) {
+void Player::updateArmsAndCamera(float delta, bool peekHeld, bool headBobEnabled) {
     bool isMoving = fabsf(vz) > 0.5f;
     showGripBar = false;
 
@@ -812,8 +812,10 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     if (isMoving && isGrounded) {
         bobTimer += delta * (warpActive ? 15.0f : 12.0f);
         float bs = sinf(bobTimer);
-        bobY = bs * 0.05f;
-        bobPitch = bs * 0.015f;
+        if (headBobEnabled) {
+            bobY = bs * 0.05f;
+            bobPitch = bs * 0.015f;
+        }
         if ((lastBobSin >= 0.0f && bs < 0.0f) || (lastBobSin < 0.0f && bs >= 0.0f)) {
             g_audio.playStep();
         }
