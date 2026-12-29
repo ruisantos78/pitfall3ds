@@ -150,12 +150,6 @@ python3 scripts/generate_map_data.py
 python3 scripts/generate_assets.py
 ```
 
-### GitHub Pages Auto-Deploy
-
-The repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which installs Emscripten (`mymindstorm/setup-emsdk@v14`), runs `make web`, and deploys `web/dist/` to GitHub Pages on every push to `main` (and via manual `workflow_dispatch`).
-
-In your GitHub mirror repository, set **Settings → Pages → Source** to **GitHub Actions**.
-
 ---
 
 ## 📦 Output Formats & Installation
