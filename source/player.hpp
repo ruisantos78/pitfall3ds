@@ -21,16 +21,16 @@ struct Player {
     float fov = BASE_FOV;
 
     // Arms animation
-    float armPosL[3] = {-0.48f, -0.64f, -0.22f};
-    float armPosR[3] = { 0.48f, -0.64f, -0.22f};
-    float armRotXL = 0.30f;
-    float armRotXR = 0.30f;
-    float armElbowL = -0.30f;
-    float armElbowR = -0.30f;
-    float armYawL = 0.30f;
-    float armYawR = 0.30f;
-    float armRollL = 0.0f;
-    float armRollR = 0.0f;
+    float armPosL[3] = {-0.34f, -1.08f, -0.30f};
+    float armPosR[3] = { 0.34f, -1.08f, -0.30f};
+    float armRotXL = 2.08f;
+    float armRotXR = 2.08f;
+    float armElbowL = -1.20f;
+    float armElbowR = -1.20f;
+    float armYawL = 0.06f;
+    float armYawR = 0.06f;
+    float armRollL = 0.18f;
+    float armRollR = 0.18f;
     bool showGripBar = false;
     float bobTimer = 0.0f;
     float lastBobSin = 0.0f;

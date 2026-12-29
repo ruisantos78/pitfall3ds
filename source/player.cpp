@@ -33,12 +33,12 @@ void Player::reset() {
     targetRotY = 0.0f;
     fov = BASE_FOV;
 
-    armPosL[0] = -0.48f; armPosL[1] = -0.64f; armPosL[2] = -0.22f;
-    armPosR[0] =  0.48f; armPosR[1] = -0.64f; armPosR[2] = -0.22f;
-    armRotXL = armRotXR = 0.30f;
-    armElbowL = armElbowR = -0.30f;
-    armYawL = armYawR = 0.30f;
-    armRollL = armRollR = 0.0f;
+    armPosL[0] = -0.34f; armPosL[1] = -1.08f; armPosL[2] = -0.30f;
+    armPosR[0] =  0.34f; armPosR[1] = -1.08f; armPosR[2] = -0.30f;
+    armRotXL = armRotXR = 2.08f;
+    armElbowL = armElbowR = -1.20f;
+    armYawL = armYawR = 0.06f;
+    armRollL = armRollR = 0.18f;
     showGripBar = false;
     bobTimer = 0.0f;
     lastBobSin = 0.0f;
@@ -401,12 +401,14 @@ void Player::updateNormalMovement(float delta, const InputState& in, World& worl
 
     // Action button: jump or climb ladder up
     if (in.actionJustPressed) {
-        if (inTunnel && isGrounded) {
+        if (inTunnel) {
             int si = getLadderShaftAt(world, z, 1.6f);
-            if (si >= 0) {
+            if (si >= 0 && world.hazards[si].ladderVisible) {
                 climbing = 1;
                 climbZ = world.hazards[si].centerZ;
                 isGrounded = false;
+                vz = 0.0f;
+                vy = 0.0f;
                 return;
             }
         }
@@ -421,6 +423,19 @@ void Player::updateNormalMovement(float delta, const InputState& in, World& worl
     if (!isGrounded) {
         vy -= GRAVITY * delta;
         y += vy * delta;
+    }
+
+    // Automatically catch an underground ladder when jumping into it
+    if (inTunnel && climbing == 0 && !isGrounded && y > TUNNEL_FLOOR_Y + 0.05f) {
+        int si = getLadderShaftAt(world, z, 1.0f);
+        if (si >= 0 && world.hazards[si].ladderVisible) {
+            climbing = 1;
+            climbZ = world.hazards[si].centerZ;
+            isGrounded = false;
+            vz = 0.0f;
+            vy = 0.0f;
+            return;
+        }
     }
 
     float sy = getSurfaceElevation(world, z, settings);
@@ -771,8 +786,8 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     };
 
     // Hidden idle pose below the bottom edge of the screen
-    const float idlePosY = -0.64f, idlePosZ = -0.22f;
-    const float idleRotX = 0.30f, idleElbow = -0.30f, idleYaw = 0.30f, idleRoll = 0.0f;
+    const float idlePosX = 0.34f, idlePosY = -1.08f, idlePosZ = -0.30f;
+    const float idleRotX = 2.08f, idleElbow = -1.20f, idleYaw = 0.06f, idleRoll = 0.18f;
 
     if (isTripped) {
         float targetY = y + 1.2f;
@@ -781,9 +796,9 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
         camRotZ = 0.0f;
         camRotY = lerpf(camRotY, targetRotY, minf(1.0f, delta * 15.0f));
         lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
-                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+                -idlePosX, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
         lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
-                 0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+                 idlePosX, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
         return;
     }
 
@@ -817,29 +832,29 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
         // Classic Pitfall jump: raise only the right fist while tucking the left arm away
         float vyNorm = clampf(vy / JUMP_VELOCITY, -0.7f, 1.0f);
         lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
-                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 18.0f);
+                -idlePosX, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 18.0f);
         lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
                  0.48f, -0.30f + vyNorm * 0.05f, -0.24f,
                  1.65f + vyNorm * 0.18f, -0.82f - vyNorm * 0.08f, 0.22f, 0.14f, 18.0f);
     } else if (isGrounded && isMoving) {
-        // Mirror's Edge-style alternating diagonal arm pump: only the forward arm rises into view
+        // Mirror's Edge-style bottom-up fist pump: elbows/sleeves stay below screen, only fists rise up
         float sL = sinf(bobTimer);
         float sR = -sL;
         float upL = maxf(0.0f, sL);
         float upR = maxf(0.0f, sR);
-        float bobScale = warpActive ? 0.25f : 0.35f;
+        float bobScale = warpActive ? 0.20f : 0.30f;
         lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
-                -(0.50f - upL * 0.03f), -0.44f + sL * 0.25f + bobY * bobScale, -0.20f - sL * 0.06f,
-                0.72f + sL * 0.56f, -0.58f - sL * 0.14f, 0.32f + upL * 0.14f, 0.10f + upL * 0.28f, 18.0f);
+                -(0.34f - upL * 0.03f), -0.88f + sL * 0.29f + bobY * bobScale, -0.30f,
+                2.22f + sL * 0.14f, -1.16f + sL * 0.04f, 0.06f + upL * 0.06f, 0.18f + upL * 0.16f, 18.0f);
         lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
-                 (0.50f - upR * 0.03f), -0.44f + sR * 0.25f + bobY * bobScale, -0.20f - sR * 0.06f,
-                0.72f + sR * 0.56f, -0.58f - sR * 0.14f, 0.32f + upR * 0.14f, 0.10f + upR * 0.28f, 18.0f);
+                 (0.34f - upR * 0.03f), -0.88f + sR * 0.29f + bobY * bobScale, -0.30f,
+                2.22f + sR * 0.14f, -1.16f + sR * 0.04f, 0.06f + upR * 0.06f, 0.18f + upR * 0.16f, 18.0f);
     } else {
         // Idle or climbing: keep both arms lowered out of view
         lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
-                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+                -idlePosX, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
         lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
-                 0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+                 idlePosX, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
     }
 }
 
