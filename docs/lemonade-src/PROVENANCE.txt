@@ -3,4 +3,3 @@ Model: Flux-2-Klein-4B-TheNoise
 Icon candidate A: icon-a-source.png 1024x1024 seed=505 glossy 3D explorer boy swinging on vine -> SELECTED
 Icon candidate B: icon-b-source.png 1024x1024 seed=606 retro pixel explorer over pit -> rejected (character too small/dark at 48px)
   -> meta/icon.png 48x48 from candidate A; resized candidates kept as icon-a-48.png / icon-b-48.png
-Previous icon backed up as icon-old-48.png
