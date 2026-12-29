@@ -226,6 +226,7 @@ void Renderer3D::renderEye(const World& world, const Player& player, float eyeIo
     renderScreens(world, player, view, player.z, northFacing);
     renderDynamicEntities(world, player, view, player.z);
     renderTunnelCorridor(world, player, view);
+    renderSkyCanopy(world, player, view, player.z, northFacing);
     renderArms(player, fadeMult);
 }
 
@@ -461,9 +462,14 @@ void Renderer3D::renderDynamicEntities(const World& world, const Player& player,
 
         C3D_Mtx jawMv;
         Mtx_Copy(&jawMv, &baseMv);
-        Mtx_Translate(&jawMv, 0.0f, 1.0f * vs, 3.0f * vs, true);
+        Mtx_Translate(&jawMv, 0.0f, 2.0f * vs, 3.0f * vs, true);
         Mtx_RotateX(&jawMv, c.currentAngle, true);
         drawMesh(m_models.crocUpperJaw, jawMv, 1.0f, 1.0f, 1.0f, 1.0f);
+        // Thin red upper mouth-roof plates inside the teeth ring (visible when open, hidden when closed)
+        drawMesh(m_models.unitBox, makeBoxMV(jawMv, 0.0f, -0.04f * vs, 3.0f * vs, 4.8f * vs, 0.08f * vs, 5.8f * vs),
+                 0.91f, 0.09f, 0.09f, 1.0f);
+        drawMesh(m_models.unitBox, makeBoxMV(jawMv, 0.0f, -0.04f * vs, 7.4f * vs, 2.8f * vs, 0.08f * vs, 3.0f * vs),
+                 0.91f, 0.09f, 0.09f, 1.0f);
     }
 
     // 6. Campfires
@@ -573,6 +579,53 @@ void Renderer3D::renderTunnelCorridor(const World& world, const Player& player, 
         Mtx_Translate(&bMv, 0.0f, 0.0f, 0.125f, true);
         drawMesh(m_models.brickWallBricks, bMv, 1.0f, 1.0f, 1.0f, 1.0f);
     }
+}
+
+void Renderer3D::renderSkyCanopy(const World& world, const Player& player,
+                                 const C3D_Mtx& view, float camZ, bool northFacing) {
+    if (player.inTunnel || player.y < -4.0f) return;
+
+    float facingDir = northFacing ? -1.0f : 1.0f;
+    float centerZ = camZ + facingDir * 42.0f;
+    // Softly part the cloud deck during respawn drop from y=12m
+    float fadeAbove = clampf((11.0f - player.camY) / 2.2f, 0.25f, 1.0f);
+
+    // Disable depth writes so translucent mist layers blend cleanly back-to-front
+    C3D_DepthTest(true, GPU_GREATER, GPU_WRITE_COLOR);
+
+    // Layer 4: opaque-ish cloud ceiling above vine pivots (y=9.0m) and below log spawn (y=12.0m)
+    drawMesh(m_models.unitBox, makeBoxMV(view, 0.0f, 10.4f, centerZ, 46.0f, 0.20f, 110.0f),
+             1.18f, 1.22f, 1.25f, 0.95f * fadeAbove, true);
+    // Layer 3: dense mist bank
+    drawMesh(m_models.unitBox, makeBoxMV(view, 0.0f, 9.5f, centerZ, 46.0f, 0.15f, 110.0f),
+             1.14f, 1.18f, 1.22f, 0.68f * fadeAbove, true);
+
+    // Drifting world-anchored cloud billows for parallax depth
+    int baseCell = (int)floorf(camZ / 12.0f);
+    for (int k = 0; k < 8; k++) {
+        int cell = baseCell + (northFacing ? -k : k);
+        uint32_t h = (uint32_t)cell * 2654435761u ^ 0x51A7C3D5u;
+        float h0 = (h & 0xFFu) / 255.0f;
+        float h1 = ((h >> 8) & 0xFFu) / 255.0f;
+        float h2 = ((h >> 16) & 0xFFu) / 255.0f;
+        float px = lerpf(-4.5f, 4.5f, h0) + sinf(world.torchTime * 0.22f + cell * 1.3f) * 1.2f;
+        float py = lerpf(8.65f, 9.65f, h1);
+        float pz = cell * 12.0f + (h2 - 0.5f) * 6.0f;
+        float sx = lerpf(5.0f, 9.0f, h2);
+        float sy = lerpf(0.8f, 1.3f, h0);
+        float sz = lerpf(5.5f, 9.5f, h1);
+        drawMesh(m_models.unitBox, makeBoxMV(view, px, py, pz, sx, sy, sz),
+                 1.15f, 1.19f, 1.22f, 0.34f * fadeAbove, true);
+    }
+
+    // Layer 2: mid mist veil
+    drawMesh(m_models.unitBox, makeBoxMV(view, 0.0f, 8.8f, centerZ, 46.0f, 0.12f, 110.0f),
+             1.06f, 1.12f, 1.17f, 0.40f * fadeAbove, true);
+    // Layer 1: lowest wispy mist veil
+    drawMesh(m_models.unitBox, makeBoxMV(view, 0.0f, 8.2f, centerZ, 46.0f, 0.10f, 110.0f),
+             1.00f, 1.07f, 1.12f, 0.22f * fadeAbove, true);
+
+    C3D_DepthTest(true, GPU_GREATER, GPU_WRITE_ALL);
 }
 
 void Renderer3D::renderArms(const Player& player, float fadeMult) {

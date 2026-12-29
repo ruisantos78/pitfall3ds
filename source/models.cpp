@@ -245,7 +245,8 @@ static VboMesh buildVine() {
     VoxelBuilder vb;
     const int length = 24;
     const float voxelSize = 0.28f;
-    for (int i = 0; i < length; i++) {
+    // Extend top stalk upward (+1.12m above pivotY=9.0m) so it disappears into the overhead cloud mist
+    for (int i = -4; i < length; i++) {
         bool isKnot = (i % 4 == 0);
         vb.add(0, -i, 0, isKnot ? C_VINE_KNOT : C_VINE);
         if (isKnot) {
@@ -278,15 +279,20 @@ static VboMesh buildCrocBase() {
     for (int z = 3; z <= 12; z++) {
         int width = z > 8 ? 2 : 3;
         for (int x = -width; x <= width; x++) {
-            vb.add(x, 0, z, C_CROC_DARK);
             bool isRim = (abs(x) == width || z == 12);
-            vb.add(x, 1, z, isRim ? 0x881010 : 0xd81818);
-            if (isRim && ((x + z) & 1) == 0) {
-                vb.add(x, 2, z, 0xffffff);
+            vb.add(x, 0, z, isRim ? C_CROC_DARK : 0xd81818);
+            // Solid dark-green hinge cheeks at z == 3
+            if (z == 3 && abs(x) == width) {
+                vb.add(x, 1, z, C_CROC_DARK);
+            }
+            // Symmetric lower white teeth interlocking with upper jaw teeth
+            bool isTooth = (abs(x) == width && (z == 4 || z == 8)) || (z == 12 && abs(x) == 2);
+            if (isTooth) {
+                vb.add(x, 1, z, 0xffffff);
             }
         }
     }
-    return vb.build(vs, 0);
+    return vb.build(vs, 3);
 }
 
 static VboMesh buildCrocUpperJaw() {
@@ -295,16 +301,18 @@ static VboMesh buildCrocUpperJaw() {
     for (int z = 0; z <= 9; z++) {
         int width = z > 5 ? 2 : 3;
         for (int x = -width; x <= width; x++) {
-            vb.add(x, 0, z, 0xe81818);
-            bool isRim = (abs(x) == width || z == 9);
-            if (isRim && ((x + z) & 1) != 0) vb.add(x, -1, z, 0xffffff);
+            // Interlocking upper white teeth (world y = 1 when jaw pivot sits at y = 2*vs)
+            bool isTooth = (abs(x) == width && (z == 3 || z == 7)) || (z == 9 && abs(x) == 1);
+            if (isTooth) vb.add(x, -1, z, 0xffffff);
+            // Green upper snout (world y = 2 when closed, flush with skull top)
             bool isNostril = (z == 9 && abs(x) == 1);
             uint32_t topCol = isNostril ? 0x111111 : (((x + z) & 1) == 0 ? C_CROC_LIGHT : C_CROC_MID);
-            vb.add(x, 1, z, topCol);
-            if (z <= 4 && abs(x) <= 1) vb.add(x, 2, z, C_CROC_LIGHT);
+            vb.add(x, 0, z, topCol);
+            // Brow ridge between the eyes
+            if (z <= 4 && abs(x) <= 1) vb.add(x, 1, z, C_CROC_LIGHT);
         }
     }
-    return vb.build(vs, 0);
+    return vb.build(vs, 3);
 }
 
 static VboMesh buildCampfireBase() {

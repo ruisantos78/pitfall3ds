@@ -100,6 +100,9 @@ VboMesh VoxelBuilder::build(float voxelSize, int centerMode) {
         offX = (minX + maxX + 1) * 0.5f;
         offY = (float)minY;
         offZ = (minZ + maxZ + 1) * 0.5f;
+    } else if (centerMode == 3) {
+        // Center X only while preserving Y and Z pivot coordinates
+        offX = (minX + maxX + 1) * 0.5f;
     }
 
     // Count exposed faces first so we allocate exact linear RAM once

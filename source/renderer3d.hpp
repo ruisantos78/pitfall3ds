@@ -30,6 +30,7 @@ private:
     void renderScreens(const World& world, const Player& player, const C3D_Mtx& view, float camZ, bool northFacing);
     void renderDynamicEntities(const World& world, const Player& player, const C3D_Mtx& view, float camZ);
     void renderTunnelCorridor(const World& world, const Player& player, const C3D_Mtx& view);
+    void renderSkyCanopy(const World& world, const Player& player, const C3D_Mtx& view, float camZ, bool northFacing);
     void renderArms(const Player& player, float fadeMult);
 
     C3D_RenderTarget* m_targetLeft  = nullptr;
