@@ -14,6 +14,24 @@ A unified C++17 **first-person (FPS)** recreation of the Atari 2600 classic **Pi
 
 ---
 
+## 📸 Nintendo 3DS Screenshots
+
+Real-hardware captures running on Nintendo 3DS:
+
+### Top Screen (3D Gameplay)
+
+| Crocodiles & Cloud Canopy | Vine Swing over Tar Pit | Underground Tunnel & Running Fist |
+|:-------------------------:|:-----------------------:|:---------------------------------:|
+| ![Symmetric crocodiles and overhead cloud-fog canopy](docs/screenshots/3ds-crocodiles.png) | ![Swinging on the vine toward a rattlesnake](docs/screenshots/3ds-vine-swing.png) | ![Underground scorpion tunnel with Mirror's Edge-style running fist](docs/screenshots/3ds-underground.png) |
+
+### Bottom Screen (HUD, Minimap & Menus)
+
+| HUD & Side-View Sonar Minimap | Pause Menu |
+|:-----------------------------:|:----------:|
+| ![Bottom-screen HUD with 40:00 timer and sonar minimap](docs/screenshots/3ds-hud-minimap.png) | ![Interactive pause menu](docs/screenshots/3ds-pause-menu.png) |
+
+---
+
 ## ✨ Features
 
 ### Nintendo 3DS
