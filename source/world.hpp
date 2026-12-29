@@ -192,10 +192,10 @@ struct ActiveOpeningPit {
     bool wasOpen = false;
     bool rumblePlayed = false;
     uint8_t phase = 0; // 0=closed, 1=opening, 2=open, 3=closing
-    float closedDur = 1.5f;
-    float openingDur = 1.1f;
-    float openDur = 5.0f;
-    float closingDur = 1.1f;
+    float closedDur = 1.6f;
+    float openingDur = 0.9f;
+    float openDur = 1.8f;
+    float closingDur = 0.9f;
     QsSegmentState segs[ModelLibrary::QS_SEGMENTS];
 };
 

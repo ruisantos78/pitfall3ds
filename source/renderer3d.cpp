@@ -603,13 +603,15 @@ void Renderer3D::renderArms(const Player& player, float fadeMult) {
     C3D_Mtx mUpL;
     Mtx_Identity(&mUpL);
     Mtx_Translate(&mUpL, player.armPosL[0], player.armPosL[1], player.armPosL[2], true);
-    Mtx_RotateY(&mUpL, -player.armYaw, true);
+    Mtx_RotateY(&mUpL, -player.armYawL, true);
+    Mtx_RotateZ(&mUpL, -player.armRollL, true);
     Mtx_RotateX(&mUpL, player.armRotXL, true);
 
     C3D_Mtx mUpR;
     Mtx_Identity(&mUpR);
     Mtx_Translate(&mUpR, player.armPosR[0], player.armPosR[1], player.armPosR[2], true);
-    Mtx_RotateY(&mUpR, player.armYaw, true);
+    Mtx_RotateY(&mUpR, player.armYawR, true);
+    Mtx_RotateZ(&mUpR, player.armRollR, true);
     Mtx_RotateX(&mUpR, player.armRotXR, true);
 
     C3D_Mtx mForeL;

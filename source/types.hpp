@@ -25,6 +25,7 @@ constexpr float WARP_STOP_MARGIN        = 6.0f;
 constexpr float WARP_MIN_DIST           = 25.0f;
 constexpr float WARP_FOV                = 95.0f;
 constexpr float BASE_FOV                = 65.0f; // Comfortable 3DS top screen 1st-person FOV
+constexpr float GAME_TIMER_SECONDS      = 2400.0f; // 40:00 game timer
 constexpr float CROC_BITE_GRACE_DURATION = 1.0f;
 constexpr float ROLLING_CYCLE           = 7.4f;
 

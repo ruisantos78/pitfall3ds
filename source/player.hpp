@@ -21,13 +21,16 @@ struct Player {
     float fov = BASE_FOV;
 
     // Arms animation
-    float armPosL[3] = {-0.46f, -0.10f, -0.22f};
-    float armPosR[3] = { 0.46f, -0.10f, -0.22f};
-    float armRotXL = 0.90f;
-    float armRotXR = 0.90f;
-    float armElbowL = -0.68f;
-    float armElbowR = -0.68f;
-    float armYaw = 0.28f;
+    float armPosL[3] = {-0.48f, -0.64f, -0.22f};
+    float armPosR[3] = { 0.48f, -0.64f, -0.22f};
+    float armRotXL = 0.30f;
+    float armRotXR = 0.30f;
+    float armElbowL = -0.30f;
+    float armElbowR = -0.30f;
+    float armYawL = 0.30f;
+    float armYawR = 0.30f;
+    float armRollL = 0.0f;
+    float armRollR = 0.0f;
     bool showGripBar = false;
     float bobTimer = 0.0f;
     float lastBobSin = 0.0f;
@@ -54,7 +57,7 @@ struct Player {
     // Game stats
     int32_t score = 2000;
     int32_t lives = 3;
-    float timeRemaining = 1200.0f;
+    float timeRemaining = GAME_TIMER_SECONDS;
     int32_t treasuresCollected = 0;
     bool isGameOver = false;
     bool gameOverPending = false;

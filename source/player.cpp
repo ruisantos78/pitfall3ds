@@ -33,11 +33,12 @@ void Player::reset() {
     targetRotY = 0.0f;
     fov = BASE_FOV;
 
-    armPosL[0] = -0.46f; armPosL[1] = -0.10f; armPosL[2] = -0.22f;
-    armPosR[0] =  0.46f; armPosR[1] = -0.10f; armPosR[2] = -0.22f;
-    armRotXL = armRotXR = 0.90f;
-    armElbowL = armElbowR = -0.68f;
-    armYaw = 0.28f;
+    armPosL[0] = -0.48f; armPosL[1] = -0.64f; armPosL[2] = -0.22f;
+    armPosR[0] =  0.48f; armPosR[1] = -0.64f; armPosR[2] = -0.22f;
+    armRotXL = armRotXR = 0.30f;
+    armElbowL = armElbowR = -0.30f;
+    armYawL = armYawR = 0.30f;
+    armRollL = armRollR = 0.0f;
     showGripBar = false;
     bobTimer = 0.0f;
     lastBobSin = 0.0f;
@@ -57,7 +58,7 @@ void Player::reset() {
 
     score = 2000;
     lives = 3;
-    timeRemaining = 1200.0f;
+    timeRemaining = GAME_TIMER_SECONDS;
     treasuresCollected = 0;
     isGameOver = false;
     gameOverPending = false;
@@ -652,7 +653,8 @@ void Player::updateAttachedVine(float delta, const InputState& in, World& world)
     armPosR[0] =  0.44f; armPosR[1] = -0.24f; armPosR[2] = -0.24f;
     armRotXL = armRotXR = 2.22f;
     armElbowL = armElbowR = -1.50f;
-    armYaw = 0.32f;
+    armYawL = armYawR = 0.32f;
+    armRollL = armRollR = 0.0f;
     showGripBar = true;
 }
 
@@ -755,17 +757,33 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     bool isMoving = fabsf(vz) > 0.5f;
     showGripBar = false;
 
+    auto lerpArm = [&](float* pos, float& rotX, float& elbow, float& yaw, float& roll,
+                       float tx, float ty, float tz, float tRotX, float tElbow, float tYaw, float tRoll,
+                       float speed) {
+        float t = minf(1.0f, delta * speed);
+        pos[0] = lerpf(pos[0], tx, t);
+        pos[1] = lerpf(pos[1], ty, t);
+        pos[2] = lerpf(pos[2], tz, t);
+        rotX   = lerpf(rotX, tRotX, t);
+        elbow  = lerpf(elbow, tElbow, t);
+        yaw    = lerpf(yaw, tYaw, t);
+        roll   = lerpf(roll, tRoll, t);
+    };
+
+    // Hidden idle pose below the bottom edge of the screen
+    const float idlePosY = -0.64f, idlePosZ = -0.22f;
+    const float idleRotX = 0.30f, idleElbow = -0.30f, idleYaw = 0.30f, idleRoll = 0.0f;
+
     if (isTripped) {
         float targetY = y + 1.2f;
         camY = lerpf(camY, targetY, minf(1.0f, delta * 10.0f));
         camRotX = lerpf(camRotX, -0.15f, minf(1.0f, delta * 10.0f));
         camRotZ = 0.0f;
         camRotY = lerpf(camRotY, targetRotY, minf(1.0f, delta * 15.0f));
-        armPosL[0] = -0.45f; armPosL[1] = -0.13f; armPosL[2] = -0.22f;
-        armPosR[0] =  0.45f; armPosR[1] = -0.13f; armPosR[2] = -0.22f;
-        armRotXL = armRotXR = 0.85f;
-        armElbowL = armElbowR = -0.66f;
-        armYaw = 0.30f;
+        lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
+                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+        lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
+                 0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
         return;
     }
 
@@ -795,32 +813,33 @@ void Player::updateArmsAndCamera(float delta, bool peekHeld) {
     camRotZ = 0.0f;
     camRotY = lerpf(camRotY, targetRotY, minf(1.0f, delta * 15.0f));
 
-    if (!isGrounded) {
-        armPosL[0] = -0.45f; armPosL[1] = -0.05f; armPosL[2] = -0.22f;
-        armPosR[0] =  0.45f; armPosR[1] = -0.05f; armPosR[2] = -0.22f;
-        armRotXL = armRotXR = 1.15f;
-        armElbowL = armElbowR = -0.60f;
-        armYaw = 0.24f;
-    } else if (isMoving) {
-        float s = sinf(bobTimer);
-        float baseY = warpActive ? -0.11f : -0.10f;
-        float baseRot = warpActive ? 0.92f : 0.90f;
-        float baseElbow = warpActive ? -0.66f : -0.68f;
-        float bobAmp = warpActive ? 0.35f : 0.50f;
-        armYaw = warpActive ? 0.30f : 0.28f;
-        armPosL[0] = -0.46f; armPosL[1] = baseY + bobY * bobAmp; armPosL[2] = -0.22f;
-        armPosR[0] =  0.46f; armPosR[1] = baseY + bobY * bobAmp; armPosR[2] = -0.22f;
-        armRotXL = baseRot + s * 0.22f;
-        armRotXR = baseRot - s * 0.22f;
-        armElbowL = baseElbow + s * 0.04f;
-        armElbowR = baseElbow - s * 0.04f;
+    if (!isGrounded && climbing == 0) {
+        // Classic Pitfall jump: raise only the right fist while tucking the left arm away
+        float vyNorm = clampf(vy / JUMP_VELOCITY, -0.7f, 1.0f);
+        lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
+                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 18.0f);
+        lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
+                 0.48f, -0.30f + vyNorm * 0.05f, -0.24f,
+                 1.65f + vyNorm * 0.18f, -0.82f - vyNorm * 0.08f, 0.22f, 0.14f, 18.0f);
+    } else if (isGrounded && isMoving) {
+        // Mirror's Edge-style alternating diagonal arm pump: only the forward arm rises into view
+        float sL = sinf(bobTimer);
+        float sR = -sL;
+        float upL = maxf(0.0f, sL);
+        float upR = maxf(0.0f, sR);
+        float bobScale = warpActive ? 0.25f : 0.35f;
+        lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
+                -(0.50f - upL * 0.03f), -0.44f + sL * 0.25f + bobY * bobScale, -0.20f - sL * 0.06f,
+                0.72f + sL * 0.56f, -0.58f - sL * 0.14f, 0.32f + upL * 0.14f, 0.10f + upL * 0.28f, 18.0f);
+        lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
+                 (0.50f - upR * 0.03f), -0.44f + sR * 0.25f + bobY * bobScale, -0.20f - sR * 0.06f,
+                0.72f + sR * 0.56f, -0.58f - sR * 0.14f, 0.32f + upR * 0.14f, 0.10f + upR * 0.28f, 18.0f);
     } else {
-        float breathe = sinf(idleTimer * 3.0f) * 0.012f;
-        armPosL[0] = -0.46f; armPosL[1] = -0.10f + breathe; armPosL[2] = -0.22f;
-        armPosR[0] =  0.46f; armPosR[1] = -0.10f + breathe; armPosR[2] = -0.22f;
-        armRotXL = armRotXR = 0.90f;
-        armElbowL = armElbowR = -0.68f;
-        armYaw = 0.28f;
+        // Idle or climbing: keep both arms lowered out of view
+        lerpArm(armPosL, armRotXL, armElbowL, armYawL, armRollL,
+                -0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
+        lerpArm(armPosR, armRotXR, armElbowR, armYawR, armRollR,
+                 0.48f, idlePosY, idlePosZ, idleRotX, idleElbow, idleYaw, idleRoll, 14.0f);
     }
 }
 

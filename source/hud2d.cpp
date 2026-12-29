@@ -488,38 +488,82 @@ void HUD2D::drawMinimap(float x, float y, float w, float h,
 
 void HUD2D::drawTunnelRadar(float x, float y, float w, float h,
                             const World& world, const Player& player, int screenIndex, Lang lang) {
+    (void)lang;
+    float startZ = -screenIndex * SCREEN_LENGTH;
+    float endZ = startZ - SCREEN_LENGTH;
+    float ceilY = y + 10.0f;
+    float floorY = y + 62.0f;
+
+    auto zx = [&](float z) -> float {
+        float f = clampf((startZ - z) / SCREEN_LENGTH, 0.0f, 1.0f);
+        return (x + 6.0f) + f * (w - 12.0f);
+    };
+
+    // Cave radar box for the current screen only
     drawBorderedBox(x, y, w, h, C2D_Color32(26, 16, 8, 235), C2D_Color32(220, 145, 70, 240), 1.0f);
-    drawText(lang == LANG_EN ? "UNDERGROUND CORRIDOR" : "CORREDOR SUBTERRANEO",
-             x + w * 0.5f, y + 6, 0.34f, C2D_Color32(255, 210, 140, 255), C2D_AlignCenter);
 
-    float lineY = y + 48.0f;
-    drawRect(x + 12, lineY, w - 24, 3, C2D_Color32(140, 96, 52, 255));
+    // Ceiling & floor bands
+    drawRect(x + 1.0f, ceilY, w - 2.0f, 6.0f, C2D_Color32(72, 48, 28, 255));
+    drawRect(x + 1.0f, floorY, w - 2.0f, 4.0f, C2D_Color32(140, 96, 52, 255));
 
-    if (world.corridor.active) {
-        float minZ = minf(world.corridor.entryZ, world.corridor.exitZ) - 30.0f;
-        float maxZ = maxf(world.corridor.entryZ, world.corridor.exitZ) + 30.0f;
-        float span = maxf(1.0f, maxZ - minZ);
-        auto mz = [&](float z) -> float {
-            return (x + 16.0f) + clampf((maxZ - z) / span, 0.0f, 1.0f) * (w - 32.0f);
-        };
-        // Entry & Exit ladder markers
-        drawRect(mz(world.corridor.entryZ) - 2, lineY - 22, 4, 22, C2D_Color32(255, 255, 255, 255));
-        drawRect(mz(world.corridor.exitZ) - 2,  lineY - 22, 4, 22, C2D_Color32(120, 255, 140, 255));
-        // Scorpions
-        for (const auto& haz : world.hazards) {
-            if (haz.active && haz.type == HAZ_SCORPION) {
-                drawRect(mz(haz.z) - 2, lineY - 6, 5, 5, C2D_Color32(255, 60, 40, 255));
+    // Open ceiling shafts & visible ladders in the current screen
+    for (const auto& haz : world.hazards) {
+        if (!haz.active || haz.type != HAZ_LADDER_SHAFT || haz.screenIndex != screenIndex) continue;
+        if (!haz.plugVisible) {
+            float sx0 = zx(haz.maxZ);
+            float sx1 = zx(haz.minZ);
+            drawRect(sx0, y + 2.0f, maxf(4.0f, sx1 - sx0), (ceilY + 6.0f) - (y + 2.0f),
+                     C2D_Color32(8, 5, 3, 255));
+        }
+        if (haz.hasLadder && haz.ladderVisible) {
+            float lx = zx(haz.centerZ);
+            float top = y + 2.0f;
+            float lHgt = floorY - top;
+            u32 wc = C2D_Color32(245, 240, 225, 255);
+            drawRect(lx - 3.0f, top, 2.0f, lHgt, wc);
+            drawRect(lx + 1.0f, top, 2.0f, lHgt, wc);
+            for (float ry = top + 3.0f; ry < floorY - 1.0f; ry += 5.0f) {
+                drawRect(lx - 3.0f, ry, 6.0f, 1.0f, wc);
             }
         }
-        // Brick walls
-        for (const auto& wl : world.tunnelWalls) {
-            if (wl.active) drawRect(mz(wl.z) - 1.5f, lineY - 18, 3, 20, C2D_Color32(180, 70, 50, 255));
-        }
-        // Harry dot
-        drawRect(mz(player.z) - 2.5f, lineY - 14, 5, 12, C2D_Color32(248, 216, 32, 255));
-    } else {
-        char buf[48];
-        snprintf(buf, sizeof(buf), lang == LANG_EN ? "ROOM %03d" : "SALA %03d", screenRoom(screenIndex));
-        drawText(buf, x + w * 0.5f, y + 32, 0.44f, C2D_Color32(255, 230, 180, 255), C2D_AlignCenter);
     }
+
+    // Brick walls intersecting the current screen
+    for (const auto& wl : world.tunnelWalls) {
+        if (!wl.active || wl.z < endZ - 1.5f || wl.z > startZ + 1.5f) continue;
+        float wx = zx(wl.z);
+        float wallTop = ceilY + 6.0f;
+        float wallH = floorY - wallTop;
+        drawRect(wx - 3.0f, wallTop, 6.0f, wallH, C2D_Color32(195, 72, 48, 255));
+        for (float my = wallTop + 5.0f; my < floorY - 1.0f; my += 6.0f) {
+            drawRect(wx - 3.0f, my, 6.0f, 1.0f, C2D_Color32(220, 200, 175, 255));
+        }
+    }
+
+    // Moving scorpions in the current screen (tunnel scorpions use screenIndex == -1)
+    for (const auto& haz : world.hazards) {
+        if (!haz.active || haz.type != HAZ_SCORPION || haz.z < endZ || haz.z > startZ) continue;
+        float sx = zx(haz.z);
+        bool movingRight = (haz.rotY >= 1.5f);
+        drawRect(sx - 4.0f, floorY - 5.0f, 8.0f, 4.0f, C2D_Color32(255, 65, 35, 255));
+        // Cyan eye dot on the leading side
+        float eyeX = movingRight ? (sx + 2.0f) : (sx - 4.0f);
+        drawRect(eyeX, floorY - 4.0f, 2.0f, 2.0f, C2D_Color32(0, 255, 255, 255));
+        // Raised tail & bright yellow stinger on the trailing side
+        float tailX = movingRight ? (sx - 4.0f) : (sx + 2.0f);
+        drawRect(tailX, floorY - 10.0f, 2.0f, 5.0f, C2D_Color32(255, 65, 35, 255));
+        drawRect(movingRight ? (tailX + 1.0f) : (tailX - 1.0f), floorY - 11.0f, 2.0f, 2.0f,
+                 C2D_Color32(255, 235, 40, 255));
+    }
+
+    // Harry marker with vertical lift for jumping / climbing
+    float hx = zx(player.z);
+    float lift = maxf(0.0f, player.y - TUNNEL_FLOOR_Y) * 8.0f;
+    float bodyH = 14.0f;
+    float topY = clampf(floorY - 2.0f - lift - bodyH, y + 12.0f, floorY - 2.0f - bodyH);
+    u32 white = C2D_Color32(255, 255, 255, 255);
+    drawRect(hx - 1.5f, topY, 3.0f, bodyH, white);
+    drawRect(hx - 1.5f, topY - 4.0f, 3.0f, 3.0f, white);
+    bool ahead = (player.targetRotY == 0.0f);
+    drawRect(ahead ? (hx + 2.0f) : (hx - 4.0f), topY + 4.0f, 2.0f, 2.0f, white);
 }
